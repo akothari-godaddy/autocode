@@ -2154,7 +2154,25 @@
 <h1 id="named-test-proof">Named test proof<a class="headerlink" href="#named-test-proof" title="Permanent link">&para;</a></h1>
 <p>A plan's <code>test: test_c1_example</code> criterion requires that named test to pass with
 the change and not before it. A <code>guard:</code> criterion must pass before and after.
-When every criterion the proof covers is a <code>guard:</code> and the change adds or edits no test
+Use <code>compile: run `COMMAND`</code> for a compile/vet-only check, including a test
+runner intentionally selecting zero tests. It must finish with exit zero in the
+isolated source copy, but supplies no test results, regression credit or reusable
+test proof. Use <code>suite: run `COMMAND`</code> for the full suite: recognized runners
+must report complete, nonempty results, not merely exit zero. Existing <code>test:</code>
+and <code>guard:</code> criteria keep their named fail-to-pass and pass-to-pass requirements.
+An explicit test or suite obligation for the same command takes precedence over
+a compile declaration; a Tester cannot reclassify a check in its report.</p>
+<p>A plan-only correction does not require a pretend source edit. When both plans
+have authenticated same-turn approvals and unchanged scope, the controller can
+reconcile a no-change Builder report using pinned, owned test receipts for the
+exact source revision. Compile-only receipts cannot establish a tested candidate
+without named passing tests. Missing or changed receipts, source drift and
+changed permission boundaries do not qualify.</p>
+<p>This recovers the handoff to a fresh independent Tester, not the old PASS.
+The corrected plan supplies the current checks, and all regression, changed-code
+and completion gates still execute. The handoff records both contract hashes,
+the original receipt pins and the checks that now need verification.</p>
+<p>When every criterion the proof covers is a <code>guard:</code> and the change adds or edits no test
 (it may change nothing, as a validation-only re-check does),
 the guards rest on tests the project already has: the proof runs the suite on the base and
 the candidate, and each guard's named test must pass on both. A <code>test:</code> criterion still needs
