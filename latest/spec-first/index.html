@@ -639,6 +639,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#an-answer-not-the-question-said-back-4237" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An answer, not the question said back (#4237)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#how-requirements-would-do-it-4171" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1927,6 +1938,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#an-answer-not-the-question-said-back-4237" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An answer, not the question said back (#4237)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#how-requirements-would-do-it-4171" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2024,6 +2046,26 @@ starts the Planner, comes after that answer and is only an offer: reply instead 
 on, and nothing is planned until you approve. A follow-up turn gives Requirements the conversation
 before it as well (<code>follow_up.earlier_turns</code>, bounded), so "go with your first option" names an answer
 from several turns back.</p>
+<h3 id="an-answer-not-the-question-said-back-4237">An answer, not the question said back (#4237)<a class="headerlink" href="#an-answer-not-the-question-said-back-4237" title="Permanent link">&para;</a></h3>
+<p>A discussion Requirements answers itself completes only on <code>findings</code>: one row for each thing it found
+(<code>finding</code>), looked for and did not find (<code>negative_finding</code>), or could not settle from what it read
+(<code>evidence_gap</code>), each naming the requirement ids it answers. A finding or negative finding cites
+<code>evidence</code> among the files the report read (its <code>source_refs</code>); an evidence gap says what would settle it
+(<code>would_settle</code>). "No path calls it", with the file that shows it, answers a question, and so does "this
+cannot be read from here, and this would settle it". The answer shows each row under <strong>Findings</strong>.</p>
+<p>Before, the answer was the reply text alone, and admission checked only its schema, its citations and its
+quotes. A read-only review cited seven source files, replied with what the person had asked, and reached
+<code>TASK_COMPLETE</code>. Now the report is refused, and repaired like any other refused report, when it has no
+rows, a requirement no row answers, a finding without evidence it read, an evidence gap without
+<code>would_settle</code>, or a statement that restates the request. Question-framed clauses ("You want to know
+whether ...", "The question remains whether ...", "This review checks how ...") do not count as findings,
+even with new descriptive words: they still ask rather than answer. Separate conclusions, including
+"... and found that ...", and explicit evidence gaps ("We cannot determine whether ...") remain answers.
+The remaining assertions must not simply copy a request clause, including inflections ("staged" where
+you wrote "stages"). <code>autocode report-check</code> gives the same answer before a stage finishes.</p>
+<p>This is a lexical guard, not a semantic proof of relevance or truth: novel assertions and paraphrases
+outside the recognized question frames still need evidence and human judgment. Every other job, and a
+discussion written into a file, keeps <code>findings</code> empty (<code>tools/autocode_discussion_answer.py</code>).</p>
 <h3 id="how-requirements-would-do-it-4171">How Requirements would do it (#4171)<a class="headerlink" href="#how-requirements-would-do-it-4171" title="Permanent link">&para;</a></h3>
 <p>Beside what it understood, Requirements sketches how it would do the job (<code>approach</code>): the mechanism
 end to end in a sentence or two, the two to five pieces it would build or change, the size, the real
