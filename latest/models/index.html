@@ -585,6 +585,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#measured-suggestions-in-shadow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Measured suggestions, in shadow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#ranking-your-own-models-by-measurement" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2177,6 +2188,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#measured-suggestions-in-shadow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Measured suggestions, in shadow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#ranking-your-own-models-by-measurement" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2318,7 +2340,7 @@
 
 
 <h1 id="models-roles-and-escalation">Models, roles, and escalation<a class="headerlink" href="#models-roles-and-escalation" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/bd2261f54edce9d6dc89b6464a9acaaea892a378/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/7e89427372e326bd260a3a05a3b5734769db6994/README.md">← Back to README</a></p>
 <h2 id="roles">Roles<a class="headerlink" href="#roles" title="Permanent link">&para;</a></h2>
 <p>Every stage of a run has a <strong>role</strong>. Role names describe responsibilities, not
 mandatory models — each role can select any provider/model from <code>opencode models</code>
@@ -2490,7 +2512,7 @@ review allowance leaves room for it (a large plan, <code>plan_review_call_limit<
 final review and the Planner never climbs. If the stronger revision is still blocked, the
 final review returns the open concerns to you as blocking questions.</p>
 <p>Two scripted scenarios check these rows end to end, through <code>autocode --status --json</code>
-(<a href="https://github.com/charlieanna/autocode/blob/bd2261f54edce9d6dc89b6464a9acaaea892a378/scenarios/README.md#catalog">catalog</a>). In <code>escalation-converts</code> the Builder's stronger
+(<a href="https://github.com/charlieanna/autocode/blob/7e89427372e326bd260a3a05a3b5734769db6994/scenarios/README.md#catalog">catalog</a>). In <code>escalation-converts</code> the Builder's stronger
 attempt fixes what its ordinary attempts could not: one row, from the Builder's route to GPT-6
 Sol XHigh, one attempt with its cost, <code>passed</code>, and the run completes; <code>escalation_outcomes</code>
 stamps that attempt and the ordinary retry before it <code>passed</code> too. In <code>escalation-ladder-end</code>
@@ -2789,6 +2811,31 @@ keeps the stages you chose as a run does, each marked <code>kept</code>.</p>
 launch prints why and uses the fixed routes, and <code>--auto-select</code> refuses. <code>autocode doctor</code>
 shows the installed version's row; a new version qualifies once
 <code>tools/provider_conformance.py</code> has passed on it and its row is added.</p>
+<h3 id="measured-suggestions-in-shadow">Measured suggestions, in shadow<a class="headerlink" href="#measured-suggestions-in-shadow" title="Permanent link">&para;</a></h3>
+<p>Each new run also records what its own past runs would suggest for each stage, beside the route it
+runs, as <code>settings.route_suggestion</code> (#4251). It changes no route: this is how the restart of
+automatic choice from measured outcomes (#2049) is judged before any run may take a suggestion.</p>
+<p>The suggestion reads <code>autocode usage scoreboard</code> over the project's ledger
+(<a href="../cost-reporting/#how-each-model-did-at-each-job">How each model did at each job</a>) for the run's
+own backend, and each stage's record says what ran, what would be suggested and why:</p>
+<ul>
+<li><strong>Your choice is kept.</strong> A stage a flag, the project's file, Stage models, this conversation or
+  <code>--single-model</code> named gets no suggestion.</li>
+<li><strong>Only the Builder and the Planner are judged</strong>, because only their work is seen being sent back by a
+  later stage. The checking stages and the others say they are not judged.</li>
+<li><strong>Enough evidence, beyond chance.</strong> The running route and the candidate each need 8 counted attempts,
+  and the candidate's 95% range must sit wholly above the running route's.</li>
+<li><strong>Independence holds.</strong> A suggestion its checker would share a family with is recorded as blocked.</li>
+<li><strong>No checker weaker than the work it checks.</strong> AutoCode has no answer yet for how models compare across
+  a vendor or a tier, so a suggestion stands only when it moves to a model of the same family that the
+  price table does not price above the running one. Any other is recorded as blocked, with the reason.</li>
+</ul>
+<p><code>autocode stages auto off</code> turns it off and a new run then records nothing; <code>autocode stages auto shadow</code>
+turns it back on, and <code>AUTOCODE_AUTO_CHOICE=off|shadow</code> wins over the saved switch. A ledger that cannot be
+read is recorded as unavailable and never stops a launch.</p>
+<p>On 208 saved runs the rules held, and nothing was suggested: every run had used one route per stage, so
+there was no second route to compare (<a href="https://github.com/charlieanna/autocode/blob/7e89427372e326bd260a3a05a3b5734769db6994/docs/bugs/2026-11-28-route-suggestion-backtest.md">the replay</a>,
+<code>tools/autocode_route_backtest.py</code>).</p>
 <h3 id="ranking-your-own-models-by-measurement">Ranking your own models by measurement<a class="headerlink" href="#ranking-your-own-models-by-measurement" title="Permanent link">&para;</a></h3>
 <p>Automatic selection ranks only the models it has evidence for. Until now that was the shipped
 qualification table, so an account whose models are not in it got no ranked choice
