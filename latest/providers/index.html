@@ -2484,7 +2484,7 @@
 
 
 <h1 id="providers-and-adapters">Providers and adapters<a class="headerlink" href="#providers-and-adapters" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/2a706d682483610d234770935c43c67765bb7853/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/da8973d8ce9da4dd4e0fd1856e060098cb37d3d7/README.md">← Back to README</a></p>
 <p>OpenCode is the default engine. Codex: <code>--engine codex</code>. Claude Code: <code>--engine claude</code>
 (<a href="#claude-code-provider">built in</a>). Any other tool registers with one TOML file.</p>
 <h2 id="you-do-not-need-to-choose-a-model">You do not need to choose a model<a class="headerlink" href="#you-do-not-need-to-choose-a-model" title="Permanent link">&para;</a></h2>
@@ -3104,7 +3104,7 @@ ids. <code>components</code> takes <code>--provider claude</code> rather than <c
 <code>default_provider = "claude"</code> or the project's <code>engine = "claude"</code>. Claude Code loads <code>CLAUDE.md</code> files of the workspace and its ancestors, so keep a
 scenario's <code>--out</code> outside this repository. In a root cloud container, the CLI drops the two
 prohibited capabilities automatically; see <a href="#provider-process-ownership">provider process ownership</a>
-for the opt-out and failure behavior (<a href="https://github.com/charlieanna/autocode/blob/2a706d682483610d234770935c43c67765bb7853/examples/claude-provider/CLOUD-SESSION.md">cloud sessions</a>).</p>
+for the opt-out and failure behavior (<a href="https://github.com/charlieanna/autocode/blob/da8973d8ce9da4dd4e0fd1856e060098cb37d3d7/examples/claude-provider/CLOUD-SESSION.md">cloud sessions</a>).</p>
 <h2 id="gemini-cli-provider">Gemini CLI provider<a class="headerlink" href="#gemini-cli-provider" title="Permanent link">&para;</a></h2>
 <p><code>--provider gemini</code> runs every stage through Google's Gemini CLI (<code>gemini</code>) with your Google sign-in:
 a free Gemini account, Google AI Pro or Ultra, or a Gemini Code Assist license. No API key is used. It
@@ -3659,53 +3659,43 @@ auto-rejected-permission error. If you copied an older provider config to
 <code>~/.config/autocode/providers/kilocode.toml</code>, add <code>--auto</code> to its command too;
 the bundled update does not replace your custom file. AutoCode's plan approvals,
 human reviews and recovery choices still require their own user input.</p>
-<p><strong>Restricted stages keep your effective policy — asks included, as denials.</strong>
-A stock Kilo 7.8.3 install resolves its default agent with <code>bash</code> set to <em>ask</em>,
-allowing only a fixed list of benign command prefixes (<code>cat *</code>, <code>ls *</code>,
-<code>grep *</code> and similar; no <code>test</code>, <code>git</code> or compound shell lines). Every ordinary
-Kilo stage — the kernel-contained read-only planning and review stages, the
-read-only checks that use Kilo's own shell where no kernel sandbox is
-qualified, and the writer stages — rebuilds the selected agent's effective
-permission into a fresh per-launch agent: explicit allows pass through, and
-every <code>ask</code> or <code>deny</code> stays a <code>deny</code>, because a headless stage must not widen
-an ask into an execution grant. AutoCode's own model-free conformance probes
-run compound shell lines that match none of the stock allowed prefixes, so on
-a stock install the first kernel-contained read-only stage pauses
-<code>PAUSED_TOOL_CONTAINMENT</code> with "Native tool permissions deny the model-free
-conformance probe" before any model request. <code>--auto</code> cannot grant these: it
-answers permission requests Kilo raises while running, and the per-launch
-agent already carries the ask as an explicit deny, so no request is ever
-raised. The pause names the refused command and the rule that decided it (for
-example <code>/opt/homebrew/bin/git status --short</code> under <code>*</code>: deny), read from the
-stage's own policy, never from Kilo's stderr. Toolchain checks run each
-admitted tool by its absolute path, so an allowlist needs a pattern that
-matches that path.</p>
-<p><strong>Selecting the shell policy for a trusted task.</strong> When you deliberately trust
-a task with a shell, start <code>autocode</code> with a Kilo configuration whose effective
-permission allows <code>bash</code>. One explicit example, for a process that sets no
-inline configuration of its own:</p>
+<p><strong>Stock Kilo works out of the box; explicit denials and <code>read</code> asks remain denials.</strong>
+A stock Kilo install resolves its default <code>code</code> agent with <code>bash</code> and <code>edit</code>
+set to <em>ask</em> (allowing only a list of read-only command prefixes without a
+prompt) and <code>read</code> set to <em>ask</em> on <code>*.env</code> and <code>*.env.*</code>. Every ordinary Kilo
+stage — the kernel-contained read-only planning and review stages, the writer
+stages in the kernel shell, and any uncontained stage — rebuilds the selected
+agent's effective permission into a fresh per-launch agent: on <code>bash</code> and
+<code>edit</code>, <code>ask</code> becomes <code>allow</code> (matching <code>kilo run --auto</code> while confining the
+stage to AutoCode's kernel shell, publishing denials and workspace-link rules),
+whereas every explicit <code>deny</code> stays <code>deny</code> in pattern order. On <code>read</code> and all
+other tools, <code>ask</code> becomes <code>deny</code> so <code>*.env</code> and <code>*.env.*</code> asks stay blocked,
+and <code>external_directory</code> is always <code>deny</code>. A normal Kilo install therefore
+passes pre-dispatch capture checks and model-free kernel containment probes out
+of the box without <code>KILO_CONFIG_CONTENT</code>. If your Kilo configuration sets an
+explicit <code>deny</code> rule on <code>bash</code> that blocks AutoCode's capture command, shell
+probe or absolute-path toolchain check, the stage pauses
+<code>PAUSED_TOOL_CONTAINMENT</code> before any model request and names the refused command
+and rule (for example <code>/opt/homebrew/bin/git status --short</code> under <code>*</code>: deny),
+read from the stage's own policy, never from Kilo's stderr.</p>
+<p><strong>Selecting the shell policy for a trusted task.</strong> If your <code>~/.config/kilo/kilo.jsonc</code>
+carries an explicit <code>deny</code> rule on <code>bash</code> that you want to override for one
+trusted <code>autocode</code> run without editing your file on disk, pass an inline
+permission override:</p>
 <pre><code class="language-sh">KILO_CONFIG_CONTENT='{&quot;permission&quot;:{&quot;bash&quot;:{&quot;*&quot;:&quot;allow&quot;},&quot;external_directory&quot;:&quot;deny&quot;}}' \
   autocode chat &quot;Fix the flaky login test&quot; -- --provider kilocode
 </code></pre>
-<p>The <code>bash: {"*": "allow"}</code> rule is broad command authority scoped to this
-process and its stages, not a minimal grant; a narrower operator-defined
-allowlist may serve a given task instead — nothing here requires the blanket
-shape. Inline configuration is appended after Kilo's defaults, so the last
-matching rule wins, and your <code>~/.config/kilo/kilo.jsonc</code> file is untouched;
-that on-disk config merge is a separate mechanism from this environment
-variable. If a <code>KILO_CONFIG_CONTENT</code> value already exists, merge these
-<code>permission</code> fields into that object and keep every other key — never replace
-the whole value with this example — and where the existing policy holds
-explicit <code>deny</code> or <code>ask</code> rules, review them deliberately rather than copying
-an allow over them. AutoCode adds its own per-launch agent, activity plugin
-and compaction settings by merging into the object it receives, and the
-restricted agent always carries <code>external_directory</code> denied. This is a
-per-task decision, not a setup step: skip it when your Kilo configuration
-already gives the effective agents explicit <code>bash</code> rules (those pass the
-intersection unchanged), and do not use it for repositories you do not trust.
-On the kernel-contained read-only stages the bubblewrap boundary, not this
-permission line, is what confines the shell; the permission line is what lets
-AutoCode prove that boundary model-free before launching anything.</p>
+<p>Inline configuration is appended after Kilo's defaults, so the last matching
+rule wins, and your <code>~/.config/kilo/kilo.jsonc</code> file is untouched. If a
+<code>KILO_CONFIG_CONTENT</code> value already exists, merge these <code>permission</code> fields into
+that object and keep every other key rather than replacing the whole value, and
+review any explicit <code>deny</code> rules deliberately before overriding them. AutoCode
+adds its own per-launch agent, activity plugin and compaction settings by
+merging into the object it receives, and the restricted agent always carries
+<code>external_directory</code> denied and publishing commands denied. Skip this on a
+stock Kilo install or whenever your Kilo configuration does not explicitly deny
+<code>bash</code>; on the kernel-contained stages the Seatbelt or bubblewrap boundary is
+what confines the shell.</p>
 <p><strong>Context compaction is off.</strong> Kilo summarizes a conversation on its own once it
 nears the model's window (its <code>compaction.auto</code>, at the window minus the larger of
 the output cap and a 20k buffer). A stage must see its handoff whole, so every
@@ -3772,7 +3762,7 @@ dashboard; its model pickers list that tool's models.</p>
 <!-- BEGIN provider conformance matrix -->
 
 <p>Generated by <code>python tools/provider_matrix.py --write</code> from
-<a href="https://github.com/charlieanna/autocode/blob/2a706d682483610d234770935c43c67765bb7853/tools/provider-matrix.json">tools/provider-matrix.json</a>. Do not edit by hand.
+<a href="https://github.com/charlieanna/autocode/blob/da8973d8ce9da4dd4e0fd1856e060098cb37d3d7/tools/provider-matrix.json">tools/provider-matrix.json</a>. Do not edit by hand.
 A version the offline conformance suite has not been run against is
 <code>untested</code> — never guess. Run the suite with
 <code>python tools/provider_conformance.py --fake</code> (no model calls).</p>
