@@ -2472,7 +2472,7 @@
 
 
 <h1 id="cli-reference">CLI reference<a class="headerlink" href="#cli-reference" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/da8973d8ce9da4dd4e0fd1856e060098cb37d3d7/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/081debd066e84e226feb166cac7232381e69a856/README.md">← Back to README</a></p>
 <p>Use <code>autocode</code> for tasks and its subcommands for related work. <code>autocode --help</code>
 shows the short command overview; <code>autocode --help-all</code> lists every run option,
 and <code>autocode COMMAND --help</code> shows that command's options. This reference lists the accepted public flags, including advanced run
@@ -2745,7 +2745,7 @@ they do not represent charges.</p>
 and keeps every output inside its new directory. To choose where it goes, use
 <code>autocode demo --directory /path/to/new-demo</code>; the directory must not exist.
 Remove that directory after inspection. Fake-provider evidence demonstrates the
-workflow and is separate from the <a href="https://github.com/charlieanna/autocode/blob/da8973d8ce9da4dd4e0fd1856e060098cb37d3d7/RELIABILITY.md">real-model reliability results</a>.</p>
+workflow and is separate from the <a href="https://github.com/charlieanna/autocode/blob/081debd066e84e226feb166cac7232381e69a856/RELIABILITY.md">real-model reliability results</a>.</p>
 <h2 id="common-flags">Common flags<a class="headerlink" href="#common-flags" title="Permanent link">&para;</a></h2>
 <h3 id="supplying-a-brief">Supplying a brief<a class="headerlink" href="#supplying-a-brief" title="Permanent link">&para;</a></h3>
 <table>
@@ -3389,7 +3389,7 @@ changes. Select the exact displayed choice with the normal <code>--answer</code>
 the runner applies that choice's settings and records their old/new values.
 Declining changes no timeout. These decisions preserve the approved goal and
 elapsed run budget. Legacy prose-only consent changes no runner setting; see
-<a href="https://github.com/charlieanna/autocode/blob/da8973d8ce9da4dd4e0fd1856e060098cb37d3d7/docs/bugs/permission-timeout-consent.md">timeout permission payloads</a>.</p>
+<a href="https://github.com/charlieanna/autocode/blob/081debd066e84e226feb166cac7232381e69a856/docs/bugs/permission-timeout-consent.md">timeout permission payloads</a>.</p>
 <p>An accepted parallel <code>--retry-builder</code> copies the run's saved operator tool,
 stage and milestone bounds (<code>--max-tool-seconds</code>, <code>--max-stage-seconds</code>,
 <code>--max-milestone-seconds</code>) to only those members. Save these limits separately
@@ -3721,7 +3721,7 @@ advisory context. <code>autocode notes</code> lists, retracts and corrects them.
 </tr>
 <tr>
 <td><code>--context-soft-tokens N</code>, <code>--rotate-after-input-tokens N</code></td>
-<td>Context-compaction and checkpointed session-rotation thresholds; <code>0</code> disables rotation. The same bound keeps a report repair from resuming a session that has grown to it: the repair (and the same-session format correction) starts fresh with the bounded rejected report and refusals, recording <code>repair_fresh_reason</code> <code>session_rotation_threshold</code> (#4094).</td>
+<td>Context-compaction and checkpointed session-rotation thresholds; <code>0</code> disables rotation. The same bound keeps a report repair from resuming a session that has grown to it: the repair (and the same-session format correction) starts fresh with the bounded rejected report and refusals, recording <code>repair_fresh_reason</code> <code>session_rotation_threshold</code> (#4094). A session is also retired, whatever this bound, when its next resume would reach the context limit its provider reported for it (Claude Code's auto-compaction threshold, or the size a detected compaction happened after); a stage whose resumed session still runs out of context runs once more in a fresh session without asking (#4279).</td>
 </tr>
 <tr>
 <td><code>--tool-output-mode raw\|conservative</code></td>
@@ -4578,7 +4578,7 @@ repair calls counted separately), and the code changes against the task's base c
 including new untracked files, plus a summary of the run's always-on <a href="../execution/#activity-log">activity log</a>.
 <code>--out</code> saves <code>analysis.md</code>, the full <code>changes.diff</code> and a copy of <code>activity.jsonl</code>.</p>
 <p>To lock a Claude Code agent to it, launch the agent from a copy of
-<a href="https://github.com/charlieanna/autocode/blob/da8973d8ce9da4dd4e0fd1856e060098cb37d3d7/examples/agent-operator"><code>examples/agent-operator</code></a>: its <code>.claude/settings.json</code>
+<a href="https://github.com/charlieanna/autocode/blob/081debd066e84e226feb166cac7232381e69a856/examples/agent-operator"><code>examples/agent-operator</code></a>: its <code>.claude/settings.json</code>
 allows only <code>autocode unattended</code> and read-only tools, denies edits and other
 AutoCode or provider commands, and uses <code>dontAsk</code> so anything else is refused
 without a prompt. Its <code>CLAUDE.md</code> has the agent report stops verbatim and, after completion,
