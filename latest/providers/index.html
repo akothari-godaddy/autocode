@@ -550,6 +550,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#a-refused-report-is-corrected-in-its-own-session-first-opencode-and-kilo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A refused report is corrected in its own session first (OpenCode and Kilo)
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2242,6 +2253,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#a-refused-report-is-corrected-in-its-own-session-first-opencode-and-kilo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A refused report is corrected in its own session first (OpenCode and Kilo)
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2462,7 +2484,7 @@
 
 
 <h1 id="providers-and-adapters">Providers and adapters<a class="headerlink" href="#providers-and-adapters" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/98685d633e5d0af95d9fb637fb90c1285b6ab42f/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/129f1d333e778fcba025f1035133519f41e2dec0/README.md">← Back to README</a></p>
 <p>OpenCode is the default engine. Codex: <code>--engine codex</code>. Claude Code: <code>--engine claude</code>
 (<a href="#claude-code-provider">built in</a>). Any other tool registers with one TOML file.</p>
 <h2 id="you-do-not-need-to-choose-a-model">You do not need to choose a model<a class="headerlink" href="#you-do-not-need-to-choose-a-model" title="Permanent link">&para;</a></h2>
@@ -2842,6 +2864,21 @@ through another tool and did not show it. No role is qualified on a route that
 shows the defect: if a role keeps stopping this way, run it on another model,
 and check a new tool/model pair with the
 <a href="../provider-conformance/">conformance probe</a> first.</p>
+<h3 id="a-refused-report-is-corrected-in-its-own-session-first-opencode-and-kilo">A refused report is corrected in its own session first (OpenCode and Kilo)<a class="headerlink" href="#a-refused-report-is-corrected-in-its-own-session-first-opencode-and-kilo" title="Permanent link">&para;</a></h3>
+<p>When the runner refuses a finished report from a contained OpenCode or Kilo stage (a check failed, an id is
+unknown, evidence is missing, or the final message was not JSON), the stage's session is resumed once and asked for
+the corrected report alone. The correction spends no report-repair attempt, and if it is refused too the usual
+fresh full repair follows with its whole budget.</p>
+<p>The resumed request keeps the stage's own tool list (<code>bash</code>) and its own shell path, so the provider reads the
+stage's cached conversation and pays for the refusal and the new report only. Removing a tool or pointing at another
+shell changes the cached prefix and read 0 cached tokens on Kilo 7.8.27. The correction therefore never changes
+either; it locks the shell instead. Before launch the runner creates <code>report-only.lock</code> beside the stage's own
+runner-owned shell, a directory the contained shell cannot write. With the lock present the shell refuses every command
+with exit 126 before the sandbox starts, the pinned shell bytes are unchanged, and every other tool stays denied. The
+runner proves this with a model-free probe before the provider starts.</p>
+<p>Only a stage that ran in the kernel tool boundary with a shell that can still be locked qualifies. A stage that was
+uncontained, ran under native role isolation, was cut off or stopped by its budget, or whose recorded boundary
+no longer matches its shell bytes gets the unchanged fresh full repair, with tools disabled.</p>
 <h2 id="gocode">GoCode<a class="headerlink" href="#gocode" title="Permanent link">&para;</a></h2>
 <p>Register GoCode as <code>~/.config/autocode/providers/gocode.toml</code> (the command wraps
 <code>gocode env</code> then <code>codex exec</code>). The provider sets API credentials for its own
@@ -3067,7 +3104,7 @@ ids. <code>components</code> takes <code>--provider claude</code> rather than <c
 <code>default_provider = "claude"</code> or the project's <code>engine = "claude"</code>. Claude Code loads <code>CLAUDE.md</code> files of the workspace and its ancestors, so keep a
 scenario's <code>--out</code> outside this repository. In a root cloud container, the CLI drops the two
 prohibited capabilities automatically; see <a href="#provider-process-ownership">provider process ownership</a>
-for the opt-out and failure behavior (<a href="https://github.com/charlieanna/autocode/blob/98685d633e5d0af95d9fb637fb90c1285b6ab42f/examples/claude-provider/CLOUD-SESSION.md">cloud sessions</a>).</p>
+for the opt-out and failure behavior (<a href="https://github.com/charlieanna/autocode/blob/129f1d333e778fcba025f1035133519f41e2dec0/examples/claude-provider/CLOUD-SESSION.md">cloud sessions</a>).</p>
 <h2 id="gemini-cli-provider">Gemini CLI provider<a class="headerlink" href="#gemini-cli-provider" title="Permanent link">&para;</a></h2>
 <p><code>--provider gemini</code> runs every stage through Google's Gemini CLI (<code>gemini</code>) with your Google sign-in:
 a free Gemini account, Google AI Pro or Ultra, or a Gemini Code Assist license. No API key is used. It
@@ -3731,7 +3768,7 @@ dashboard; its model pickers list that tool's models.</p>
 <!-- BEGIN provider conformance matrix -->
 
 <p>Generated by <code>python tools/provider_matrix.py --write</code> from
-<a href="https://github.com/charlieanna/autocode/blob/98685d633e5d0af95d9fb637fb90c1285b6ab42f/tools/provider-matrix.json">tools/provider-matrix.json</a>. Do not edit by hand.
+<a href="https://github.com/charlieanna/autocode/blob/129f1d333e778fcba025f1035133519f41e2dec0/tools/provider-matrix.json">tools/provider-matrix.json</a>. Do not edit by hand.
 A version the offline conformance suite has not been run against is
 <code>untested</code> — never guess. Run the suite with
 <code>python tools/provider_conformance.py --fake</code> (no model calls).</p>
