@@ -1996,7 +1996,7 @@
 
 
 <h1 id="autocode-inside-your-coding-agent">AutoCode inside your coding agent<a class="headerlink" href="#autocode-inside-your-coding-agent" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/ae3b8cd4b1b11d3a82e93933ed9c95abcc425d07/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/f174b4bb33e265632421f528bbb0dfaae6b08ed9/README.md">← Back to README</a></p>
 <p>Most people already work in Claude Code, Codex or Cursor. AutoCode can run as one
 step inside that agent instead of replacing it: the agent starts an AutoCode run
 in the repository, tells you where it stands at each stop, passes on your plan
@@ -2013,7 +2013,7 @@ integrations do this, with the same four operations:</p>
 <tbody>
 <tr>
 <td>Start a run; it works until it needs you or completes</td>
-<td><code>start "REQUEST" [--workflow KIND] [-- FLAGS]</code></td>
+<td><code>start "REQUEST" [--workflow KIND] [--mode ID] [-- FLAGS]</code></td>
 <td><code>autocode_start</code></td>
 </tr>
 <tr>
@@ -2025,6 +2025,11 @@ integrations do this, with the same four operations:</p>
 <td>Pass on your decision, or continue</td>
 <td><code>answer</code>, <code>approve</code>, <code>revise</code>, <code>continue</code>, <code>follow-up</code></td>
 <td><code>autocode_respond</code></td>
+</tr>
+<tr>
+<td>Pause a working run, or resume one you paused</td>
+<td><code>pause [--now]</code>, <code>resume</code></td>
+<td><code>autocode_respond</code> (<code>pause</code>, <code>stop_now</code>, <code>resume</code>)</td>
 </tr>
 <tr>
 <td>The completed run's evidence report</td>
@@ -2040,8 +2045,9 @@ dependency.</p>
 <h2 id="what-the-agent-may-and-may-not-decide">What the agent may and may not decide<a class="headerlink" href="#what-the-agent-may-and-may-not-decide" title="Permanent link">&para;</a></h2>
 <p>Your decisions stay yours. Every operation returns the status view's own fields
 that say what happens next, unchanged: <code>status</code>, <code>done</code>, <code>pause_category</code>,
-<code>pause_category_label</code>, <code>needs</code>, <code>next_command</code>, <code>workflow</code> and <code>stop_reason</code>,
-with the <code>progress</code> line, the <code>explanation</code>, the <code>run_dir</code>, and, while a plan
+<code>pause_category_label</code>, <code>needs</code>, <code>next_command</code>, <code>workflow</code>, <code>stop_reason</code>,
+<code>worktree</code> (where the run changes files) and <code>pause</code> (the pause a working run
+offers), with the <code>progress</code> line, the <code>explanation</code>, the <code>run_dir</code>, and, while a plan
 waits for approval, the <code>plan</code> as <code>autocode --show-goal</code> prints it. The agent
 shows you these at each stop.</p>
 <ul>
@@ -2055,12 +2061,30 @@ shows you these at each stop.</p>
   token. When none are left, the run continues on its own.</li>
 <li><strong>Continue</strong> works only when <code>needs.kind</code> is <code>continue</code>: the run needs nothing
   from anyone.</li>
+<li><strong>Pause</strong> (<code>pause</code>, or <code>stop_now</code> to end the running step at once) works only
+  while the run works, and only when you ask: it takes the pause the status view
+  offers (<code>pause.next_command</code>, or its <code>stop_now</code>), as the VS Code client's pause
+  does. The current step finishes and is saved (or, with <code>stop_now</code>, ends now), then
+  the run stops at <code>PAUSED_INTERVENTION</code>.</li>
+<li><strong>Resume</strong> (<code>resume</code>) works only at a pause you asked for (<code>needs.kind</code> <code>resume</code>
+  with <code>confirmation_required</code> false), when you say so. A pause whose cause you
+  must settle first (a budget, a recovery) is refused with its command.</li>
 <li><strong>A follow-up</strong> (<code>follow_up</code>) works only once the run has finished: your next
   request is planned and approved like the first, on the same branch.</li>
-<li><strong>Every other stop</strong> (a human review, a pause, a recovery, a budget, an
-  operational request from the Resolver) is refused with the command you run
-  yourself: <code>next_command</code>.</li>
+<li><strong>Every other stop</strong> (a human review, a recovery, a budget, an operational
+  request from the Resolver) is refused with the command you run yourself:
+  <code>next_command</code>.</li>
 </ul>
+<p>A new run starts the way a new chat in the VS Code client does, from the core's own
+lists, passed unchanged: with the start flags of the run mode you chose (<code>--mode</code>,
+MCP <code>mode</code>, an id from <code>autocode modes list</code>: <code>full</code>, the Slow lane and the default;
+<code>fast</code>, the Fast lane; <code>plan</code>, Plan only; <code>review</code>, Review only), and of the default
+place a new chat in the folder works (<code>autocode worktrees list</code>): in a Git checkout,
+a worktree and branch of its own. So a run in the default mode first confirms what
+Requirements understood, and its change is on its own branch, never in your folder.
+A review (<code>--workflow review</code> or the <code>review</code> mode) works in the folder itself: it
+judges the folder as it is, uncommitted changes included, and writes only its
+findings.</p>
 <p>A refused call changes nothing. Engine, model and budget flags are set when a run
 starts (the skill's <code>start -- FLAGS</code>, the MCP server's own command line); later
 calls use the run's saved settings. Each call is recorded in the run's
@@ -2096,7 +2120,7 @@ Claude Code, in the terminal or the desktop app:</p>
 claude plugin install autocode@autocode
 </code></pre>
 <p>The plugin adds the AutoCode skill
-(<a href="https://github.com/charlieanna/autocode/blob/ae3b8cd4b1b11d3a82e93933ed9c95abcc425d07/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
+(<a href="https://github.com/charlieanna/autocode/blob/f174b4bb33e265632421f528bbb0dfaae6b08ed9/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
 Ask for AutoCode in your own words in a Git repository, for example <em>"Use AutoCode to
 add a --json flag to the report command"</em>; Claude starts the run, shows you its
 questions and plan, and passes on only your answers and approval. Without the plugin,
@@ -2112,6 +2136,8 @@ AUTOCODE_RESOLVER_TOKEN=TOKEN $STEP answer QUESTION_ID &quot;Use snake_case keys
 $STEP revise &quot;Keep the old text output as the default&quot;
 AUTOCODE_APPROVE_GOAL_TOKEN=TOKEN $STEP approve -
 $STEP continue
+$STEP pause
+$STEP resume
 $STEP evidence --markdown
 $STEP follow-up &quot;Also document the flag in the README&quot;
 </code></pre>
@@ -2121,8 +2147,10 @@ $STEP follow-up &quot;Also document the flag in the README&quot;
 of the process list. Engine and model flags for a new run follow <code>--</code> on <code>start</code>
 (<code>$STEP start "..." -- --engine codex</code>). <code>python -m autocode_cli.autocode_agent_step</code>
 runs the same command line.</p>
-<p>A run started this way works in the repository itself, not in a worktree of its own: the
-change is left as uncommitted edits for you to review and commit.</p>
+<p>A run started this way works in a worktree and branch of its own, named in the summary's
+<code>worktree</code> (<code>path</code>, <code>branch</code>): Requirements reads your folder as it is, and from the
+Planner on the run works in the worktree, so your folder is not changed. Review the
+branch and merge it when it is done.</p>
 <p><code>revise</code> passes the person's requested changes to a plan that waits for approval;
 AutoCode drafts a revised plan, which comes back for approval under a new token.
 <code>follow-up</code> asks a finished run for the next change: it goes back through
@@ -2151,7 +2179,8 @@ account and models <code>autocode setup</code> saved.</p>
 a tool result with <code>isError</code> and the reason, so the agent can read it. Tool
 arguments are checked against each tool's schema, and an argument it does not
 name, such as <code>options</code>, is refused. <code>autocode_respond</code> takes the same decisions as
-the steps above: <code>approve_plan</code>, <code>revise_plan</code>, <code>answer</code>, <code>continue</code> and <code>follow_up</code>.</p>
+the steps above: <code>approve_plan</code>, <code>revise_plan</code>, <code>answer</code>, <code>continue</code>, <code>follow_up</code>,
+<code>pause</code>, <code>stop_now</code> and <code>resume</code>; <code>autocode_start</code> takes the run <code>mode</code> the person chose.</p>
 <h3 id="every-projects-runs">Every project's runs<a class="headerlink" href="#every-projects-runs" title="Permanent link">&para;</a></h3>
 <p>The server has a fifth tool, <code>autocode_runs</code>, so you can ask the agent "what is AutoCode
 running?" from any project. It returns what <code>autocode runs --all --json</code> prints: <code>counts</code>

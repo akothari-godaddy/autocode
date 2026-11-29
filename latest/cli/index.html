@@ -2472,7 +2472,7 @@
 
 
 <h1 id="cli-reference">CLI reference<a class="headerlink" href="#cli-reference" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/ae3b8cd4b1b11d3a82e93933ed9c95abcc425d07/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/f174b4bb33e265632421f528bbb0dfaae6b08ed9/README.md">← Back to README</a></p>
 <p>Use <code>autocode</code> for tasks and its subcommands for related work. <code>autocode --help</code>
 shows the short command overview; <code>autocode --help-all</code> lists every run option,
 and <code>autocode COMMAND --help</code> shows that command's options. This reference lists the accepted public flags, including advanced run
@@ -2703,8 +2703,8 @@ See <a href="../task-run/#worktrees-for-clients">Worktrees for clients</a>.</p>
 <td>Queued interventions (see <a href="../interventions/">Interventions</a>).</td>
 </tr>
 <tr>
-<td><code>autocode agent-step start\|status\|approve\|revise\|answer\|follow-up\|continue\|evidence</code></td>
-<td>Drive a run from another coding agent (the Claude Code plugin's skill runs it): start a run, read where it stands, pass on the person's plan approval, plan changes, answer or follow-up, and print the completed run's evidence. Each step prints one JSON summary; engine and model flags for a new run follow <code>--</code> on <code>start</code>. See <a href="../agent-step/">AutoCode inside your coding agent</a>.</td>
+<td><code>autocode agent-step start\|status\|approve\|revise\|answer\|follow-up\|continue\|pause\|resume\|evidence</code></td>
+<td>Drive a run from another coding agent (the Claude Code plugin's skill runs it): start a run in the person's run mode, on a worktree and branch of its own, read where it stands, pass on the person's plan approval, plan changes, answer or follow-up, pause a working run or resume one the person paused, and print the completed run's evidence. Each step prints one JSON summary; engine and model flags for a new run follow <code>--</code> on <code>start</code>. See <a href="../agent-step/">AutoCode inside your coding agent</a>.</td>
 </tr>
 <tr>
 <td><code>autocode mcp [--workspace PATH] [-- FLAGS]</code></td>
@@ -2745,7 +2745,7 @@ they do not represent charges.</p>
 and keeps every output inside its new directory. To choose where it goes, use
 <code>autocode demo --directory /path/to/new-demo</code>; the directory must not exist.
 Remove that directory after inspection. Fake-provider evidence demonstrates the
-workflow and is separate from the <a href="https://github.com/charlieanna/autocode/blob/ae3b8cd4b1b11d3a82e93933ed9c95abcc425d07/RELIABILITY.md">real-model reliability results</a>.</p>
+workflow and is separate from the <a href="https://github.com/charlieanna/autocode/blob/f174b4bb33e265632421f528bbb0dfaae6b08ed9/RELIABILITY.md">real-model reliability results</a>.</p>
 <h2 id="common-flags">Common flags<a class="headerlink" href="#common-flags" title="Permanent link">&para;</a></h2>
 <h3 id="supplying-a-brief">Supplying a brief<a class="headerlink" href="#supplying-a-brief" title="Permanent link">&para;</a></h3>
 <table>
@@ -3389,7 +3389,7 @@ changes. Select the exact displayed choice with the normal <code>--answer</code>
 the runner applies that choice's settings and records their old/new values.
 Declining changes no timeout. These decisions preserve the approved goal and
 elapsed run budget. Legacy prose-only consent changes no runner setting; see
-<a href="https://github.com/charlieanna/autocode/blob/ae3b8cd4b1b11d3a82e93933ed9c95abcc425d07/docs/bugs/permission-timeout-consent.md">timeout permission payloads</a>.</p>
+<a href="https://github.com/charlieanna/autocode/blob/f174b4bb33e265632421f528bbb0dfaae6b08ed9/docs/bugs/permission-timeout-consent.md">timeout permission payloads</a>.</p>
 <p>An accepted parallel <code>--retry-builder</code> copies the run's saved operator tool,
 stage and milestone bounds (<code>--max-tool-seconds</code>, <code>--max-stage-seconds</code>,
 <code>--max-milestone-seconds</code>) to only those members. Save these limits separately
@@ -3864,8 +3864,8 @@ also accepts <code>-h</code> / <code>--help</code>.</p>
 </tr>
 <tr>
 <td><code>autocode agent-step</code></td>
-<td><code>--workspace</code>, <code>--run-dir</code>, <code>--workflow</code>, <code>--full</code>, <code>--wait</code>, <code>--token</code>, <code>--markdown</code></td>
-<td>The repository and the run to act on (otherwise its only run); on <code>start</code>, the kind of job; on <code>status</code>, the whole status view; on every advancing step, wait up to this many seconds for the next stop; on <code>answer</code>, the question's resolver token (<code>-</code> reads <code>AUTOCODE_RESOLVER_TOKEN</code>); on <code>evidence</code>, print the report itself.</td>
+<td><code>--workspace</code>, <code>--run-dir</code>, <code>--workflow</code>, <code>--mode</code>, <code>--full</code>, <code>--wait</code>, <code>--token</code>, <code>--now</code>, <code>--markdown</code></td>
+<td>The repository and the run to act on (otherwise its only run); on <code>start</code>, the kind of job and the run mode the person chose (an <code>autocode modes list</code> id; default: its default); on <code>pause</code>, end the running step now (the view's <code>pause.stop_now</code>); on <code>status</code>, the whole status view; on every advancing step, wait up to this many seconds for the next stop; on <code>answer</code>, the question's resolver token (<code>-</code> reads <code>AUTOCODE_RESOLVER_TOKEN</code>); on <code>evidence</code>, print the report itself.</td>
 </tr>
 <tr>
 <td><code>autocode mcp</code></td>
@@ -4574,7 +4574,7 @@ repair calls counted separately), and the code changes against the task's base c
 including new untracked files, plus a summary of the run's always-on <a href="../execution/#activity-log">activity log</a>.
 <code>--out</code> saves <code>analysis.md</code>, the full <code>changes.diff</code> and a copy of <code>activity.jsonl</code>.</p>
 <p>To lock a Claude Code agent to it, launch the agent from a copy of
-<a href="https://github.com/charlieanna/autocode/blob/ae3b8cd4b1b11d3a82e93933ed9c95abcc425d07/examples/agent-operator"><code>examples/agent-operator</code></a>: its <code>.claude/settings.json</code>
+<a href="https://github.com/charlieanna/autocode/blob/f174b4bb33e265632421f528bbb0dfaae6b08ed9/examples/agent-operator"><code>examples/agent-operator</code></a>: its <code>.claude/settings.json</code>
 allows only <code>autocode unattended</code> and read-only tools, denies edits and other
 AutoCode or provider commands, and uses <code>dontAsk</code> so anything else is refused
 without a prompt. Its <code>CLAUDE.md</code> has the agent report stops verbatim and, after completion,
