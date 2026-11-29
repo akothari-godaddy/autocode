@@ -2472,7 +2472,7 @@
 
 
 <h1 id="cli-reference">CLI reference<a class="headerlink" href="#cli-reference" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/2735c796ba8ea68805d7f54ffefecc3b094c3f2d/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/a12a5463ad32856857f1550381beb4387777d06f/README.md">← Back to README</a></p>
 <p>Use <code>autocode</code> for tasks and its subcommands for related work. <code>autocode --help</code>
 shows the short command overview; <code>autocode --help-all</code> lists every run option,
 and <code>autocode COMMAND --help</code> shows that command's options. This reference lists the accepted public flags, including advanced run
@@ -2745,7 +2745,7 @@ they do not represent charges.</p>
 and keeps every output inside its new directory. To choose where it goes, use
 <code>autocode demo --directory /path/to/new-demo</code>; the directory must not exist.
 Remove that directory after inspection. Fake-provider evidence demonstrates the
-workflow and is separate from the <a href="https://github.com/charlieanna/autocode/blob/2735c796ba8ea68805d7f54ffefecc3b094c3f2d/RELIABILITY.md">real-model reliability results</a>.</p>
+workflow and is separate from the <a href="https://github.com/charlieanna/autocode/blob/a12a5463ad32856857f1550381beb4387777d06f/RELIABILITY.md">real-model reliability results</a>.</p>
 <h2 id="common-flags">Common flags<a class="headerlink" href="#common-flags" title="Permanent link">&para;</a></h2>
 <h3 id="supplying-a-brief">Supplying a brief<a class="headerlink" href="#supplying-a-brief" title="Permanent link">&para;</a></h3>
 <table>
@@ -3389,7 +3389,7 @@ changes. Select the exact displayed choice with the normal <code>--answer</code>
 the runner applies that choice's settings and records their old/new values.
 Declining changes no timeout. These decisions preserve the approved goal and
 elapsed run budget. Legacy prose-only consent changes no runner setting; see
-<a href="https://github.com/charlieanna/autocode/blob/2735c796ba8ea68805d7f54ffefecc3b094c3f2d/docs/bugs/permission-timeout-consent.md">timeout permission payloads</a>.</p>
+<a href="https://github.com/charlieanna/autocode/blob/a12a5463ad32856857f1550381beb4387777d06f/docs/bugs/permission-timeout-consent.md">timeout permission payloads</a>.</p>
 <p>An accepted parallel <code>--retry-builder</code> copies the run's saved operator tool,
 stage and milestone bounds (<code>--max-tool-seconds</code>, <code>--max-stage-seconds</code>,
 <code>--max-milestone-seconds</code>) to only those members. Save these limits separately
@@ -3439,6 +3439,10 @@ spent time and recovery allowances remain intact.</p>
 <tr>
 <td><code>--review-routing separate\|combined</code></td>
 <td>New runs only. <code>separate</code> keeps the default Tester followed by Completion Reviewer. <code>combined</code> uses the configured Completion Reviewer model, effort and session for one independent testing/completion call (<code>review_checkpoint</code>), with the separate Tester available for concrete escalation. This replaces separate enforced milestone-checkpoint routing and cannot be combined with explicit <code>--milestone-checkpoints</code>. The policy is included in the displayed, hashed plan and activated only by approval of that exact plan. Regression proof, changed-code evidence, independent models, required human reviews and limits still apply. Saved runs keep their routing, including across follow-ups.</td>
+</tr>
+<tr>
+<td><code>--auto-lane</code> / <code>--no-auto-lane</code></td>
+<td>New runs only: AutoCode picks the lane (the "Auto" run mode, the default a client offers). The Planner's first complete draft decides once: a small plan (one milestone, at most four files) of a build or bug fix Requirements judged clear, touching no <code>sensitive-paths</code> file and with no explicit milestone budget, takes the fast lane (<code>--fast-lane</code> below: combined review disclosed in the plan, and no Plan Reviewer unless the fast lane itself needs one); any other plan takes the slow lane. Refused with <code>--fast-lane</code>, <code>--no-fast-lane</code>, <code>--review-routing</code> or explicit <code>--milestone-checkpoints</code>, which are the person's own choice. The decision and its reasons are saved as <code>settings.auto_lane</code>, and <code>stage_decisions</code> shows skipped planning reviews with the reason. A follow-up keeps the lane; its draft skips the Plan Reviewer only when it qualifies too. Saved runs keep their choice. See <a href="../adaptive-planning/#auto-lane">auto lane</a>.</td>
 </tr>
 <tr>
 <td><code>--fast-lane</code> / <code>--no-fast-lane</code></td>
@@ -4574,7 +4578,7 @@ repair calls counted separately), and the code changes against the task's base c
 including new untracked files, plus a summary of the run's always-on <a href="../execution/#activity-log">activity log</a>.
 <code>--out</code> saves <code>analysis.md</code>, the full <code>changes.diff</code> and a copy of <code>activity.jsonl</code>.</p>
 <p>To lock a Claude Code agent to it, launch the agent from a copy of
-<a href="https://github.com/charlieanna/autocode/blob/2735c796ba8ea68805d7f54ffefecc3b094c3f2d/examples/agent-operator"><code>examples/agent-operator</code></a>: its <code>.claude/settings.json</code>
+<a href="https://github.com/charlieanna/autocode/blob/a12a5463ad32856857f1550381beb4387777d06f/examples/agent-operator"><code>examples/agent-operator</code></a>: its <code>.claude/settings.json</code>
 allows only <code>autocode unattended</code> and read-only tools, denies edits and other
 AutoCode or provider commands, and uses <code>dontAsk</code> so anything else is refused
 without a prompt. Its <code>CLAUDE.md</code> has the agent report stops verbatim and, after completion,

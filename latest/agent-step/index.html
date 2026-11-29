@@ -1996,7 +1996,7 @@
 
 
 <h1 id="autocode-inside-your-coding-agent">AutoCode inside your coding agent<a class="headerlink" href="#autocode-inside-your-coding-agent" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/2735c796ba8ea68805d7f54ffefecc3b094c3f2d/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/a12a5463ad32856857f1550381beb4387777d06f/README.md">← Back to README</a></p>
 <p>Most people already work in Claude Code, Codex or Cursor. AutoCode can run as one
 step inside that agent instead of replacing it: the agent starts an AutoCode run
 in the repository, tells you where it stands at each stop, passes on your plan
@@ -2100,9 +2100,9 @@ shows you these at each stop.</p>
 </ul>
 <p>A new run starts the way a new chat in the VS Code client does, from the core's own
 lists, passed unchanged: with the start flags of the run mode you chose (<code>--mode</code>,
-MCP <code>mode</code>, an id from <code>autocode modes list</code>: <code>full</code>, the Slow lane and the default;
-<code>fast</code>, the Fast lane; <code>plan</code>, Plan only; <code>review</code>, Review only), and of the default
-place a new chat in the folder works (<code>autocode worktrees list</code>): in a Git checkout,
+MCP <code>mode</code>, an id from <code>autocode modes list</code>: <code>auto</code>, the default, where AutoCode picks
+the lane from the first plan; <code>full</code>, the Slow lane; <code>fast</code>, the Fast lane; <code>plan</code>, Plan
+only; <code>review</code>, Review only), and of the default place a new chat in the folder works (<code>autocode worktrees list</code>): in a Git checkout,
 a worktree and branch of its own. So a run in the default mode first confirms what
 Requirements understood, and its change is on its own branch, never in your folder.
 A review (<code>--workflow review</code> or the <code>review</code> mode) runs in the Review only mode and
@@ -2143,7 +2143,7 @@ Claude Code, in the terminal or the desktop app:</p>
 claude plugin install autocode@autocode
 </code></pre>
 <p>The plugin adds the AutoCode skill
-(<a href="https://github.com/charlieanna/autocode/blob/2735c796ba8ea68805d7f54ffefecc3b094c3f2d/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
+(<a href="https://github.com/charlieanna/autocode/blob/a12a5463ad32856857f1550381beb4387777d06f/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
 Ask for AutoCode in your own words in a Git repository, for example <em>"Use AutoCode to
 add a --json flag to the report command"</em>; Claude starts the run, shows you its
 questions and plan, and passes on only your answers and approval. Without the plugin,
