@@ -1996,7 +1996,7 @@
 
 
 <h1 id="autocode-inside-your-coding-agent">AutoCode inside your coding agent<a class="headerlink" href="#autocode-inside-your-coding-agent" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/129f1d333e778fcba025f1035133519f41e2dec0/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/dc335277cbdf97394fbf372f26c205fda689ca12/README.md">← Back to README</a></p>
 <p>Most people already work in Claude Code, Codex or Cursor. AutoCode can run as one
 step inside that agent instead of replacing it: the agent starts an AutoCode run
 in the repository, tells you where it stands at each stop, passes on your plan
@@ -2082,9 +2082,9 @@ MCP <code>mode</code>, an id from <code>autocode modes list</code>: <code>full</
 place a new chat in the folder works (<code>autocode worktrees list</code>): in a Git checkout,
 a worktree and branch of its own. So a run in the default mode first confirms what
 Requirements understood, and its change is on its own branch, never in your folder.
-A review (<code>--workflow review</code> or the <code>review</code> mode) works in the folder itself: it
-judges the folder as it is, uncommitted changes included, and writes only its
-findings.</p>
+A review (<code>--workflow review</code> or the <code>review</code> mode) runs in the Review only mode and
+works in the folder itself (the core keeps a Review only run there): it judges the
+folder as it is, uncommitted changes included, and writes only its findings.</p>
 <p>A refused call changes nothing. Engine, model and budget flags are set when a run
 starts (the skill's <code>start -- FLAGS</code>, the MCP server's own command line); later
 calls use the run's saved settings. Each call is recorded in the run's
@@ -2120,7 +2120,7 @@ Claude Code, in the terminal or the desktop app:</p>
 claude plugin install autocode@autocode
 </code></pre>
 <p>The plugin adds the AutoCode skill
-(<a href="https://github.com/charlieanna/autocode/blob/129f1d333e778fcba025f1035133519f41e2dec0/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
+(<a href="https://github.com/charlieanna/autocode/blob/dc335277cbdf97394fbf372f26c205fda689ca12/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
 Ask for AutoCode in your own words in a Git repository, for example <em>"Use AutoCode to
 add a --json flag to the report command"</em>; Claude starts the run, shows you its
 questions and plan, and passes on only your answers and approval. Without the plugin,
@@ -2201,7 +2201,9 @@ names the change and what it should do, then read the evidence:</p>
 <p>A review run takes the same path as every task (#3010): Requirements, the Planner and
 the Plan Reviewer plan what the review delivers, the person approves that plan, and the
 Builder, Tester and Completion Reviewer deliver and check it
-(<a href="../workflow/#the-flow">the flow</a>). <code>--workflow review</code> labels the run and its report.</p>
+(<a href="../workflow/#the-flow">the flow</a>). <code>--workflow review</code> labels the run and its report, and,
+unless the person chose another <code>--mode</code>, starts it in the Review only mode, which writes
+nothing but <code>review/findings.json</code> and works in the folder, where the change is.</p>
 
 
 
