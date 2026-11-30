@@ -1968,7 +1968,7 @@
 
 
 <h1 id="autocode-inside-your-coding-agent">AutoCode inside your coding agent<a class="headerlink" href="#autocode-inside-your-coding-agent" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/e6ebfd10b77cd5de0789b47a8429d99f6b7ed6fc/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/a5d86cbe28dc47983112530bf3939ffdcf38be0a/README.md">← Back to README</a></p>
 <p>Most people already work in Claude Code, Codex or Cursor. AutoCode can run as one
 step inside that agent instead of replacing it: the agent starts an AutoCode run
 in the repository, tells you where it stands at each stop, passes on your plan
@@ -2072,8 +2072,15 @@ shows you these at each stop.</p>
 MCP <code>mode</code>, an id from <code>autocode modes list</code>: <code>auto</code>, the default, where AutoCode picks
 the lane from the first plan; <code>full</code>, the Slow lane; <code>fast</code>, the Fast lane; <code>plan</code>, Plan
 only; <code>review</code>, Review only), and of the default place a new chat in the folder works (<code>autocode worktrees list</code>): in a Git checkout,
-a worktree and branch of its own. So a run in the default mode first confirms what
-Requirements understood, and its change is on its own branch, never in your folder.
+a worktree and branch of its own. Requirements checks your request against the repository:
+when open questions, unconfirmed assumptions, approach alternatives or cross-repository
+scope need your decision, the run stops at <code>answer</code> so you can discuss codebase tradeoffs
+with your coding agent and reply (including saying <em>"use the recommended defaults"</em> for
+questions that carry a <code>proposed_default</code>); when nothing is left open, it moves straight
+into its own worktree, prepares the plan and stops at <code>approve_plan</code>, keeping spec-first
+protected acceptance tests. If you already hashed out requirements and constraints in chat
+before starting AutoCode, the skill and MCP instructions tell the agent to pack every
+agreed decision and literal constraint into <code>brief</code> so Requirements does not re-ask them.
 A review (<code>--workflow review</code> or the <code>review</code> mode) runs in the Review only mode and
 works in the folder itself (the core keeps a Review only run there): it judges the
 folder as it is, uncommitted changes included, and writes only its findings.</p>
@@ -2112,7 +2119,7 @@ Claude Code, in the terminal or the desktop app:</p>
 claude plugin install autocode@autocode
 </code></pre>
 <p>The plugin adds the AutoCode skill
-(<a href="https://github.com/charlieanna/autocode/blob/e6ebfd10b77cd5de0789b47a8429d99f6b7ed6fc/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
+(<a href="https://github.com/charlieanna/autocode/blob/a5d86cbe28dc47983112530bf3939ffdcf38be0a/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
 Ask for AutoCode in your own words in a Git repository, for example <em>"Use AutoCode to
 add a --json flag to the report command"</em>; Claude starts the run, shows you its
 questions and plan, and passes on only your answers and approval. Without the plugin,
@@ -2160,7 +2167,7 @@ account and models <code>autocode setup</code> saved.</p>
 <p>For Codex, add it once:</p>
 <pre><code class="language-sh">codex mcp add autocode -- autocode mcp
 </code></pre>
-<p>For Claude Code, add it to the project's <code>.mcp.json</code>:</p>
+<p>For Claude Code (<code>.mcp.json</code>) or Cursor (<code>.cursor/mcp.json</code> in the project, or <code>~/.cursor/mcp.json</code> globally), add:</p>
 <pre><code class="language-json">{
   &quot;mcpServers&quot;: {
     &quot;autocode&quot;: {
