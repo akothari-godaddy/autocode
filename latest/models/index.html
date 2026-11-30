@@ -2312,7 +2312,7 @@
 
 
 <h1 id="models-roles-and-escalation">Models, roles, and escalation<a class="headerlink" href="#models-roles-and-escalation" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/0cbad4cea13f2245cff4cf2e8e19a2d185d3419c/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/e6ebfd10b77cd5de0789b47a8429d99f6b7ed6fc/README.md">← Back to README</a></p>
 <h2 id="roles">Roles<a class="headerlink" href="#roles" title="Permanent link">&para;</a></h2>
 <p>Every stage of a run has a <strong>role</strong>. Role names describe responsibilities, not
 mandatory models — each role can select any provider/model from <code>opencode models</code>
@@ -2484,7 +2484,7 @@ review allowance leaves room for it (a large plan, <code>plan_review_call_limit<
 final review and the Planner never climbs. If the stronger revision is still blocked, the
 final review returns the open concerns to you as blocking questions.</p>
 <p>Two scripted scenarios check these rows end to end, through <code>autocode --status --json</code>
-(<a href="https://github.com/charlieanna/autocode/blob/0cbad4cea13f2245cff4cf2e8e19a2d185d3419c/scenarios/README.md#catalog">catalog</a>). In <code>escalation-converts</code> the Builder's stronger
+(<a href="https://github.com/charlieanna/autocode/blob/e6ebfd10b77cd5de0789b47a8429d99f6b7ed6fc/scenarios/README.md#catalog">catalog</a>). In <code>escalation-converts</code> the Builder's stronger
 attempt fixes what its ordinary attempts could not: one row, from the Builder's route to GPT-6
 Sol XHigh, one attempt with its cost, <code>passed</code>, and the run completes; <code>escalation_outcomes</code>
 stamps that attempt and the ordinary retry before it <code>passed</code> too. In <code>escalation-ladder-end</code>
@@ -2539,10 +2539,6 @@ Resolver's. Every task, whatever its kind, otherwise takes the stages above (#30
 <tr>
 <td>a user-level provider</td>
 <td>whatever its <code>~/.config/autocode/providers/&lt;name&gt;.toml</code> <code>[roles]</code> specify</td>
-</tr>
-<tr>
-<td>Dashboard Codex console</td>
-<td><code>gpt-5.6-*</code> defaults; any valid bare Codex model name can be selected, with configured GLM routes using Z.ai</td>
 </tr>
 </tbody>
 </table>
@@ -2810,7 +2806,7 @@ own backend, and each stage's record says what ran, what would be suggested and 
 turns it back on, and <code>AUTOCODE_AUTO_CHOICE=off|shadow</code> wins over the saved switch. A ledger that cannot be
 read is recorded as unavailable and never stops a launch.</p>
 <p>On 208 saved runs the rules held, and nothing was suggested: every run had used one route per stage, so
-there was no second route to compare (<a href="https://github.com/charlieanna/autocode/blob/0cbad4cea13f2245cff4cf2e8e19a2d185d3419c/docs/bugs/2026-11-28-route-suggestion-backtest.md">the replay</a>,
+there was no second route to compare (<a href="https://github.com/charlieanna/autocode/blob/e6ebfd10b77cd5de0789b47a8429d99f6b7ed6fc/docs/bugs/2026-11-28-route-suggestion-backtest.md">the replay</a>,
 <code>tools/autocode_route_backtest.py</code>).</p>
 <h3 id="ranking-your-own-models-by-measurement">Ranking your own models by measurement<a class="headerlink" href="#ranking-your-own-models-by-measurement" title="Permanent link">&para;</a></h3>
 <p>Automatic selection ranks only the models it has evidence for. Until now that was the shipped
@@ -3136,13 +3132,10 @@ or ambiguous authentication pauses without choosing another connection. Other
 providers retain their configured connections. No credentials are copied. Actual
 model entitlement is managed by the provider CLI; a listed model can still fail at
 request time. Producers and their reviewers must keep independent routes.</p>
-<p>The dashboard shows the live <code>opencode models</code> catalogue in all four pickers, grouped
-by provider, plus explicit reasoning selectors for the Plan Reviewer, Builder,
-Tester, and Completion Reviewer. Each unchanged default route is labeled explicitly.</p>
 <p>Resuming keeps the saved engine, models and separate role sessions. Start a new run
 when switching between Codex and OpenCode; their session IDs cannot be reused across
 engines. Saved runs retain their original role engines and sessions; no existing run
-is migrated by a dashboard selection.</p>
+is migrated by a later change of default.</p>
 <h2 id="when-a-model-is-not-in-your-plans">When a model is not in your plans<a class="headerlink" href="#when-a-model-is-not-in-your-plans" title="Permanent link">&para;</a></h2>
 <p>A new run first asks its provider which models your plans offer (<code>opencode models</code>).
 If a role's model is not listed, the run stops before any model call and shows:</p>
