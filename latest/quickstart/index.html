@@ -413,23 +413,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="4. Pick where you talk to AutoCode">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#vs-code-extension" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        VS Code extension
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
@@ -1624,34 +1607,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../vscode/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    VS Code extension
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../agent-step/" class="md-nav__link">
         
   
@@ -2000,23 +1955,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="4. Pick where you talk to AutoCode">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#vs-code-extension" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        VS Code extension
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
@@ -2084,7 +2022,7 @@
 
 
 <h1 id="quickstart">Quickstart<a class="headerlink" href="#quickstart" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/9d8fa22f3030513a9cb9fda00262adcf50425e91/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/3ea2fc44f26ece6ec797697f80c43756d1665c0f/README.md">← Back to README</a></p>
 <p>From nothing to a first reviewed change in about ten minutes. Each step links to the
 full guide when you need more.</p>
 <p>You need macOS or Linux (Windows through WSL), Python 3.11 or newer, Git,
@@ -2125,37 +2063,29 @@ nothing is built before you approve the plan.</p>
   on a branch of its own, in a worktree, as in the other clients: your folder is not changed.</li>
 <li><strong>Codex:</strong> add the MCP server once with <code>codex mcp add autocode -- autocode mcp</code>, then
   ask Codex to use the autocode tools.</li>
-<li><strong>VS Code:</strong> the extension below.</li>
 </ul>
-<p>More: <a href="../agent-step/">AutoCode inside your coding agent</a>.</p>
-<h3 id="vs-code-extension">VS Code extension<a class="headerlink" href="#vs-code-extension" title="Permanent link">&para;</a></h3>
-<p>Install <strong>AutoCode Task Chat</strong> from the Marketplace, or from a terminal:</p>
-<pre><code class="language-sh">code --install-extension ankurkothari.autocode-task-chat
-</code></pre>
-<p>Open the project folder in VS Code and click the AutoCode icon in the Activity Bar. The
-extension runs the <code>autocode</code> on your <code>PATH</code>; if it lives somewhere else, set
-<code>autocode.cliPath</code>. Prefer the terminal? Everything below works the same with
-<code>autocode "your request"</code>. More: <a href="../vscode/">VS Code extension</a>.</p>
+<p>See <a href="../agent-step/">AutoCode inside your coding agent</a> for the skill and MCP setup.
+Use <a href="../task-lanes/#watching-every-run"><code>autocode board</code></a> to see runs across projects.</p>
 <h2 id="5-ask-for-a-change">5. Ask for a change<a class="headerlink" href="#5-ask-for-a-change" title="Permanent link">&para;</a></h2>
-<p>Type a request in the chat, for example:</p>
+<p>Ask for a task in your coding agent or terminal chat, for example:</p>
 <blockquote>
 <p>Write hello.py that prints a greeting, with a unittest test for it.</p>
 </blockquote>
-<p>Requirements talks with you until it understands what you want, then shows its
-understanding. Choose <strong>Approve understanding and prepare plan</strong>. Nothing is changed yet.</p>
+<p>Requirements talks with you until it understands what you want, then summarizes its
+understanding. Confirm it (or reply with corrections) to prepare the plan. Nothing is changed yet.</p>
 <h2 id="6-approve-the-plan">6. Approve the plan<a class="headerlink" href="#6-approve-the-plan" title="Permanent link">&para;</a></h2>
-<p>The Planner drafts a plan and the Plan Reviewer checks it. The chat shows what will be
-delivered and how each item will be checked. Send feedback to revise it, or choose
-<strong>Approve and build</strong>. Nothing is built before this.</p>
+<p>The Planner drafts a plan and the Plan Reviewer checks it. You see what will be
+delivered and how each item will be checked. Ask for changes to revise it, or approve
+the plan to start the build. Nothing is built before this.</p>
 <h2 id="7-get-the-result">7. Get the result<a class="headerlink" href="#7-get-the-result" title="Permanent link">&para;</a></h2>
 <p>The Builder writes the change, then the Tester and the Completion Reviewer check it
 independently. AutoCode reports done only with evidence, such as a test that fails without the
-change and passes with it. By default each chat works on its own branch in a worktree, so
-your folder is untouched. <strong>Show changes</strong> shows the whole diff; merge the
+change and passes with it. By default each run works on its own branch in a worktree, so
+your folder is untouched. Inspect the diff (<code>autocode_changes</code>, <code>autocode agent-step changes</code>,
+or <code>/diff</code> in terminal chat), open a draft PR (<code>open_pr</code> / <code>autocode pr</code>), or merge the
 <code>autocode/…</code> branch when you are happy with it.</p>
 <h2 id="if-something-stops">If something stops<a class="headerlink" href="#if-something-stops" title="Permanent link">&para;</a></h2>
-<p>A run that needs you shows ● on its tab and says what it needs. Most stops are
-answered in the chat. <a href="../cli/#understanding-a-stop">Understanding a stop</a> explains
+<p>A run that needs you says what it needs. Answer in your agent or terminal chat. <a href="../cli/#understanding-a-stop">Understanding a stop</a> explains
 each one, and <code>autocode doctor</code> re-checks the host.</p>
 <p>Next: <a href="../workflow/">Workflow</a> explains each stage, and
 <a href="../execution/#completion-gate">Completion evidence</a> explains what "done" proves.</p>

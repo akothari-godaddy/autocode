@@ -1635,34 +1635,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../vscode/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    VS Code extension
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../agent-step/" class="md-nav__link">
         
   
@@ -2106,7 +2078,7 @@
 
 
 <h1 id="github-issues-to-pull-requests">GitHub issues to pull requests<a class="headerlink" href="#github-issues-to-pull-requests" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/9d8fa22f3030513a9cb9fda00262adcf50425e91/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/3ea2fc44f26ece6ec797697f80c43756d1665c0f/README.md">← Back to README</a></p>
 <p><code>autocode issue</code> takes a GitHub issue, runs AutoCode on it in a branch of its
 own, and turns the finished run into a pull request whose body carries the
 run's evidence. It sits on top of the <a href="../task-run/">task-run interface</a> and
@@ -2293,7 +2265,7 @@ autocode issue queue remove 815                       # take an issue that has n
   ask people at once.)</li>
 <li><strong>One scheduler per project.</strong> <code>queue run</code> holds a lock in <code>.autocode/</code>; a
   second one steps aside. If it stops before every issue has started (the
-  terminal closed, VS Code quit), <code>queue status --json</code> names
+  terminal closed), <code>queue status --json</code> names
   <code>queue run</code> as its <code>next_command</code>, so any client resumes it.</li>
 <li><strong>A start that fails</strong> stays on the queue as <code>failed</code> with its output (the
   full log is under <code>.autocode/issue-queue/</code>). <code>queue add</code> puts it back.</li>
@@ -2319,8 +2291,8 @@ autocode issue queue remove 815                       # take an issue that has n
 <li><strong>GitHub Enterprise:</strong> set <code>AUTOCODE_GITHUB_API=https://HOST/api/v3</code>.</li>
 </ul>
 <h2 id="label-triggered-action-example">Label-triggered Action example<a class="headerlink" href="#label-triggered-action-example" title="Permanent link">&para;</a></h2>
-<p><a href="https://github.com/charlieanna/autocode/blob/9d8fa22f3030513a9cb9fda00262adcf50425e91/examples/github-issue/issue.yml">The example workflow</a> and
-<a href="https://github.com/charlieanna/autocode/blob/9d8fa22f3030513a9cb9fda00262adcf50425e91/examples/github-issue/issue_action.py">its handler</a> use the same issue CLI
+<p><a href="https://github.com/charlieanna/autocode/blob/3ea2fc44f26ece6ec797697f80c43756d1665c0f/examples/github-issue/issue.yml">The example workflow</a> and
+<a href="https://github.com/charlieanna/autocode/blob/3ea2fc44f26ece6ec797697f80c43756d1665c0f/examples/github-issue/issue_action.py">its handler</a> use the same issue CLI
 and public task-run interface. Applying the configured label starts a run and
 posts its current status with exact human commands. Applying it again
 reattaches to the same issue worktree and run, without advancing it or approving

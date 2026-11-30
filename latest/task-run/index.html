@@ -16,7 +16,7 @@
         <link rel="prev" href="../reliability-campaign/">
       
       
-        <link rel="next" href="../vscode/">
+        <link rel="next" href="../agent-step/">
       
       
         
@@ -1530,34 +1530,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../vscode/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    VS Code extension
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../agent-step/" class="md-nav__link">
         
   
@@ -1896,7 +1868,7 @@
 
 
 <h1 id="task-run-interface">Task-run interface<a class="headerlink" href="#task-run-interface" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/9d8fa22f3030513a9cb9fda00262adcf50425e91/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/3ea2fc44f26ece6ec797697f80c43756d1665c0f/README.md">← Back to README</a></p>
 <p>How a program drives one AutoCode task run: start it, read where it stands,
 answer what it asks, and let it continue. This is the only supported way for
 code outside the runner (the scenario harness, <code>autocode issue</code>, the
@@ -1917,8 +1889,7 @@ created since can be adopted.</p>
 <h3 id="warm-local-cli-host">Warm local CLI host<a class="headerlink" href="#warm-local-cli-host" title="Permanent link">&para;</a></h3>
 <p>Clients stay thin: they invoke <code>autocode</code> as a normal argument array with no shell
 and never speak a custom socket protocol. On POSIX systems, when
-<code>AUTOCODE_SOURCE_HOST=1</code> is set in <code>autocode</code>'s environment (which the VS Code
-extension and <code>autocode chat</code> set automatically unless <code>AUTOCODE_SOURCE_HOST</code> is
+<code>AUTOCODE_SOURCE_HOST=1</code> is set in <code>autocode</code>'s environment (which <code>autocode chat</code> sets automatically unless <code>AUTOCODE_SOURCE_HOST</code> is
 already set; <code>AUTOCODE_SOURCE_HOST=0</code> disables it), a stdlib-only entry layer routes
 read-only polls (<code>--status</code>, <code>status</code>, <code>--explain</code>, <code>--version</code>, <code>stages list --json</code>,
 <code>modes list --json</code>, <code>connections list --json</code>, <code>registry list --json</code>,
@@ -2339,12 +2310,8 @@ in the controller revision.</p>
 executing controller's resolved package location, including editable installations.
 Choosing <strong>New worktree and branch</strong> does not bypass this check: Requirements still
 starts in the opened folder. Select a CLI installed non-editably outside that folder,
-or sourced from a separate checkout kept fixed until the run stops. In VS Code the
-core's <strong>Select isolated AutoCode CLI</strong> action opens a file picker, verifies the
-candidate, and saves only workspace-local CLI settings. Nothing is installed.
-Send the message again after selection so models and placement are read from that CLI.
-Terminal callers use that installed CLI instead; no worktree or workspace-flag workaround
-is needed. See <a href="#worktrees-for-clients">Worktrees for clients</a>.</p>
+or sourced from a separate checkout kept fixed until the run stops. Use that CLI
+for the next request. See <a href="#worktrees-for-clients">Worktrees for clients</a>.</p>
 <p>Inputs fixed when a run starts, such as <code>--ui-run</code>, <code>--test-root</code> and <code>--package</code>, belong in <code>start_options</code>
 instead of <code>options</code>: <code>TaskRun.start(workspace, brief, options=("--engine", "codex"),
 start_options=("--ui-run", str(design_run)))</code>. They are passed once; later advances
@@ -3019,11 +2986,11 @@ their deterministic qualification before this opt-in mode is exposed.</p>
 </tr>
 <tr>
 <td>Lost ordinary supervisor</td>
-<td>Fresh status may name private <code>--reconcile-only -</code> when owner, keeper and provider are positively dead. VS Code acknowledges a successful or explicitly refused metadata action once per exact offered checkpoint. A non-rejected exit 2 may retry at most three invocations, each after fresh status offers that exact automatic action and chat context. With clean controller-loss cleanup, a source-read-only stage and unchanged launch inputs, Core archives the unfinished response, keeps usage and current independent evidence, and spends one existing recovery allowance. Its next named continuation passes normal stage, model and spending admission; missing independent evidence returns to verification. No response is adopted and reconciliation itself launches no provider. Other uncertainty stays held. A changed checkpoint, live/unknown role or stop refuses, and status does not offer it while a stop is applied or pending. Native visual workers and durable service actions remain outside this control.</td>
+<td>Fresh status may name private <code>--reconcile-only -</code> when owner, keeper and provider are positively dead. With clean controller-loss cleanup, a source-read-only stage and unchanged launch inputs, Core archives the unfinished response, keeps usage and current independent evidence, and spends one existing recovery allowance. Its next named continuation passes normal stage, model and spending admission; missing independent evidence returns to verification. No response is adopted and reconciliation itself launches no provider. Other uncertainty stays held. A changed checkpoint, live/unknown role or stop refuses, and status does not offer it while a stop is applied or pending. Native visual workers and durable service actions remain outside this control.</td>
 </tr>
 <tr>
 <td>Source inventory unavailable</td>
-<td>Keep the failed read and retained attempt. Fresh ordinary status may name <code>--resume-paused --expected-recovery-token -</code> as a <code>continue</code> only after source is readable and any retained supervisor is positively stopped with confirmed cleanup. VS Code takes that exact bound action through the same bounded automatic reconciliation. The writer rechecks under its run lock, records runner recovery and preserves all limits, usage, model choices, failure history and Resolver/report allowances. Existing reconciliation and approval gates still apply. Unreadable source, unknown cleanup, stops and native/durable authority stay held without asking a person to operate Git. No trust setting is changed.</td>
+<td>Keep the failed read and retained attempt. Fresh ordinary status may name <code>--resume-paused --expected-recovery-token -</code> as a <code>continue</code> only after source is readable and any retained supervisor is positively stopped with confirmed cleanup. The writer rechecks under its run lock, records runner recovery and preserves all limits, usage, model choices, failure history and Resolver/report allowances. Existing reconciliation and approval gates still apply. Unreadable source, unknown cleanup, stops and native/durable authority stay held without asking a person to operate Git. No trust setting is changed.</td>
 </tr>
 <tr>
 <td>Host reboot</td>
@@ -3263,7 +3230,7 @@ recorded values, keeping fake and live profiles separate.</p>
 <h2 id="canonical-completion-evidence">Canonical completion evidence<a class="headerlink" href="#canonical-completion-evidence" title="Permanent link">&para;</a></h2>
 <p>Every newly completed task publishes <code>evidence.json</code> and <code>evidence.md</code> beside
 its <code>state.json</code>. The version 1 JSON schema is
-<a href="https://github.com/charlieanna/autocode/blob/9d8fa22f3030513a9cb9fda00262adcf50425e91/tools/autocode-schemas/evidence-report.schema.json"><code>tools/autocode-schemas/evidence-report.schema.json</code></a>.
+<a href="https://github.com/charlieanna/autocode/blob/3ea2fc44f26ece6ec797697f80c43756d1665c0f/tools/autocode-schemas/evidence-report.schema.json"><code>tools/autocode-schemas/evidence-report.schema.json</code></a>.
 Markdown is rendered deterministically from that document. The report records
 the approved plan, checked source snapshot, criterion results, independent
 commands and their exit codes, artifact paths and hashes, roles/models and
@@ -3928,8 +3895,7 @@ offered when a finite total is saved; a per-step row is offered only for the
 matching hard stage timeout. The minimum exceeds the saved total and active time,
 or the saved per-step deadline, respectively. Saving changes no model route and
 does not authorize a retry. The job issues a new token, so a client must read a
-fresh view before offering or taking any subsequent action. The VS Code sidebar
-and Run Details accept an explicit number for each row and confirm the save.</p>
+fresh view before offering or taking any subsequent action.</p>
 <p>At <code>needs.kind=approve_plan</code>, the same field may offer one <code>max_seconds</code> row
 when the finite total active-time limit can be increased safely. Its <code>purpose</code>
 is <code>approval</code>, and its <code>binding</code> is the exact <code>needs.token</code> for the displayed
@@ -3939,12 +3905,11 @@ plan. The command uses <code>--extend-plan-time-limit</code>, <code>--max-second
 <code>--run-dir</code>/<code>--workspace</code> pairs. The minimum exceeds both the saved limit and
 active time already consumed. This metadata-only action changes only
 <code>max_seconds</code>, leaves the exact plan awaiting approval, and launches no
-provider; a separate fresh plan-approval action is still required. VS Code
-shows and confirms this control in chat and Run details.</p>
+provider. The plan still needs fresh approval.</p>
 <p>An intervention boundary (the person's own pause) offers no <code>needs.command_inputs</code>:
 resuming it asks for no number. The per-step time limit is a setting, not a field on
 the pause (owner request 2026-11-16): <code>--max-stage-seconds</code> or <code>max-stage-seconds</code> in
-<code>.autocode/config.toml</code> for new runs, <code>autocode.maxStageSeconds</code> in the VS Code client,
+<code>.autocode/config.toml</code> for new runs,
 and <code>--resume-paused --max-stage-seconds N</code> on the command line for a paused run.</p>
 <p><code>needs.command_inputs</code> describes the one number a pause leaves to a person, so a
 client can ask for it instead of handing the command off (#2044). Every bound a
@@ -4026,16 +3991,8 @@ the need is a plain <code>--resume-paused</code> or AutoResolver's operational r
 row also carries <code>command</code>: the raise itself, a complete command with the run's
 paths and the private token channel. A client fills the row's <code>arg_index</code> in
 that command and takes it, never in <code>next_command</code> or in a reply. The terminal
-chat offers it at the pause's yes/no and at the operational reply. The VS Code
-run details and sidebar chat show it as its own number and <strong>Raise limit and
-continue</strong> button beside the plain resume or the recovery reply, confirmed with
-the bound it changes. The browser dashboard's recovery card shows the one row
-<code>needs.command_inputs</code> describes, attached or separate, as a number entry once
-the saved pause is inspected; its backend re-reads the status, checks the
-recovery token the card showed and types the number only into the command the
-view names for it. The headless conformance client, the VS Code client and the
-dashboard validate the row the same way
-(<code>tools/autocode_client_actions.check_input</code>).</p>
+chat offers it at the pause's yes/no and at the operational reply. The shared
+validation is in <code>tools/autocode_client_actions.check_input</code>.</p>
 <p>For the finite total-time recovery, for example:</p>
 <pre><code class="language-json">{&quot;id&quot;:&quot;max_seconds&quot;,&quot;kind&quot;:&quot;integer&quot;,&quot;flag&quot;:&quot;--max-seconds&quot;,&quot;placeholder&quot;:&quot;N&quot;,
  &quot;arg_index&quot;:2,&quot;label&quot;:&quot;Total active time (seconds)&quot;,&quot;current&quot;:2700,&quot;elapsed&quot;:2800.5,
@@ -4152,7 +4109,7 @@ blocking finding. Identical failures only support that exemption when the cited
 file and line range are verified unchanged in the actual applied scratch source;
 changed, unknown and out-of-range locations retain the blocker. Legacy findings
 and reviews without an explicit patch retain blocking behavior. This attribution
-applies to review findings, not the task's acceptance criteria. See <a href="https://github.com/charlieanna/autocode/blob/9d8fa22f3030513a9cb9fda00262adcf50425e91/docs/bugs/2026-10-19-review-patch-attribution.md">patch attribution</a>.</p>
+applies to review findings, not the task's acceptance criteria. See <a href="https://github.com/charlieanna/autocode/blob/3ea2fc44f26ece6ec797697f80c43756d1665c0f/docs/bugs/2026-10-19-review-patch-attribution.md">patch attribution</a>.</p>
 <p><code>proof_stability</code> is the proving tests' repeats: <code>repeats</code>, <code>unstable</code> (each
 test, which side, its kind and the run outcomes), <code>unrepeated</code>, <code>next_step</code> when
 a test disagreed, and <code>note</code>; <code>null</code> when the proof did not repeat tests.
@@ -4457,11 +4414,8 @@ including outcome/user, deliverables, behaviors, failure cases, approach, decisi
 criteria and verification, milestone dependencies/paths, first task, exact-output
 examples and local commit intent. It omits file front matter, approval tokens and
 opaque runner records. This display text is never parsed as action authority;
-structured fields and the exact token remain authoritative. The VS Code approval
-card and Run details show the overview first with the complete content in an expandable
-<strong>Full plan and acceptance criteria</strong> section before approval. Older cores with complete
-<code>review_markdown</code> but no summary keep the full text visible. A missing,
-empty or malformed review blocks approval with the existing client-gap explanation.
+structured fields and the exact token remain authoritative. A missing, empty or
+malformed review blocks approval with the existing client-gap explanation.
 When current-source Planner output is available, <code>displayed_plan.suite_reports</code>
 describes the historical command, named test count and reported paths. Collection and
 execution are separate observations. An execution command with explicit test selectors
@@ -5232,14 +5186,12 @@ it names, after showing what they act on:</p>
 <li><code>verification.next_command</code>, the joint check.</li>
 </ul>
 <p>Approval displays include each plan's <code>scope_exclusions</code> under <strong>Not covered</strong>, including work
-left to another repository. The terminal, GitHub bridge, dashboard and VS Code show these terms
+left to another repository. The terminal chat and GitHub bridge show these terms
 before approval; a set approval shows them for every member. Recorded replay approval matching
 also includes exclusions and Git delivery, so changing only those terms still requires a new match.</p>
-<p>The shared rule is <code>autocode_client_actions.changeset_action</code>, mirrored by
-<code>vscode-extension/src/core/next-command.ts</code>. The terminal chat's side panel lists the linked
+<p>The shared rule is <code>autocode_client_actions.changeset_action</code>. The terminal chat's side panel lists the linked
 runs, <code>/changeset</code> shows the set and offers these actions, and <code>/runs</code> groups the chats of one
-change set. VS Code's Run details shows the set with one button for the action named now. The
-channel bridge posts the set's plans at a plan gate and takes <code>approve set</code> only with the set
+change set. The channel bridge posts the set's plans at a plan gate and takes <code>approve set</code> only with the set
 token of the plans it posted (<code>docs/channels.md</code>). The other <code>changeset</code> commands stay the
 person's own.</p>
 <h2 id="dependencies-between-existing-runs">Dependencies between existing runs<a class="headerlink" href="#dependencies-between-existing-runs" title="Permanent link">&para;</a></h2>
@@ -5410,8 +5362,8 @@ it prints <code>{since, until, changed_files, patch, truncated, complete, note}<
 (<code>until</code> is its id) against the commit the run started from (<code>since</code> is <code>"start"</code>), limited to the
 run's own scope, and never the files on disk. A file one step added and a later one removed is not
 listed; a file the run's kept work removed stays listed as removed. It carries no token and restores
-nothing. This is the diff the VS Code client shows a person; it does not offer the rows' <code>compare</code>,
-<code>step</code> or <code>restore</code> (owner decision 2026-11-13).</p>
+nothing. The agent integration returns this diff through <code>agent-step changes</code> and
+MCP <code>autocode_changes</code>.</p>
 <p>The newest kept code is everything the run keeps, whichever stage kept it (#3945, #3933): a Builder
 retry after a timeout, tests the Tester retained, a combined review, the acceptance-test writer or an
 edit accepted at a pause. Such work saves no new step, so at each durable save with no stage, runner
@@ -5736,8 +5688,7 @@ This is a local executable-selection capability, not an install or a run command
 the client lets the person pick an existing AutoCode executable and invokes it with
 that exact read-only array, an empty CLI prefix, the folder as cwd and a bounded timeout.
 It saves the executable and clears the old prefix only after the candidate reports
-the same folder and <code>controller.ready: true</code>. VS Code stores these as workspace
-<code>autocode.cliPath</code> and <code>autocode.cliArgs</code>; global settings remain untouched.
+the same folder and <code>controller.ready: true</code>.
 Cancel or a failed, unsafe, missing or malformed admission read changes no settings
 and starts no run. After selection the person retries the message, so all start
 choices are freshly read from the selected CLI. Missing <code>controller</code> on older cores

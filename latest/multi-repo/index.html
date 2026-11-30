@@ -1574,34 +1574,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../vscode/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    VS Code extension
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../agent-step/" class="md-nav__link">
         
   
@@ -1984,7 +1956,7 @@
 
 
 <h1 id="work-that-spans-several-repositories">Work that spans several repositories<a class="headerlink" href="#work-that-spans-several-repositories" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/9d8fa22f3030513a9cb9fda00262adcf50425e91/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/3ea2fc44f26ece6ec797697f80c43756d1665c0f/README.md">← Back to README</a></p>
 <p>One AutoCode run changes one repository. Its workspace is one Git tree. The
 checkpoints, diffs, protected tests and the Builder's declared changes are all
 bounded to that tree, and a Builder write outside it is treated as a fault.</p>
@@ -2130,8 +2102,7 @@ the existing participant gates still govern continuation.</p>
 <li><strong>The terminal chat shows the change set.</strong> Its side panel lists the linked runs, and
   <code>/changeset</code> shows every run and asks before approving the plans together or running the
   check. <code>/runs</code> groups the chats of one change set
-  (<a href="../task-run/#change-sets-in-clients">Change sets in clients</a>). VS Code's Run details does the
-  same with one button. On a GitHub issue, the channel bridge posts every run's plan and takes
+  (<a href="../task-run/#change-sets-in-clients">Change sets in clients</a>). On a GitHub issue, the channel bridge posts every run's plan and takes
   <code>approve set</code>.</li>
 <li><strong>Component builds stay inside one repository.</strong> <code>autocode components</code> builds
   several components in parallel, but every component worktree comes from the
@@ -2141,8 +2112,7 @@ the existing participant gates still govern continuation.</p>
 <li><strong>A parent folder is not a multi-repository workspace.</strong> If you start AutoCode
   in a plain folder that holds several repositories, it works in a new, empty
   private project instead of in them, even when the folder also holds code of its own. The terminal chat adds such a folder as a
-  source folder for discovery; VS Code warns before a chat starts there, naming
-  the checkouts, so you can open the one to change instead. If the parent is itself a
+  source folder for discovery. Open the specific checkout you intend to change. If the parent is itself a
   Git repository with the services as nested repositories or submodules, changes
   inside them appear to the parent only as a gitlink, so its diffs and test
   checks do not see them. Treat both as unsupported.</li>
@@ -2292,7 +2262,7 @@ discover an arbitrary service dependency.</p>
 <p>These are focused regressions, not one live, end-to-end multi-service production
 trial. Bounded live Kilo MiMo/GLM TUI attempts on 2026-10-27 discovered all three
 fixture repositories but stopped on planning/report validation before builds,
-joint testing or real PR publication. See the <a href="https://github.com/charlieanna/autocode/blob/9d8fa22f3030513a9cb9fda00262adcf50425e91/docs/bugs/2181-live-tui-coordination.md#final-bounded-result-2026-10-27">retained qualification evidence</a>
+joint testing or real PR publication. See the <a href="https://github.com/charlieanna/autocode/blob/3ea2fc44f26ece6ec797697f80c43756d1665c0f/docs/bugs/2181-live-tui-coordination.md#final-bounded-result-2026-10-27">retained qualification evidence</a>
 and <a href="https://github.com/charlieanna/autocode/issues/2208">remaining convergence issue #2208</a>.
 Live end-to-end delivery is not yet verified. The current implementation also has these limits:</p>
 <ul>

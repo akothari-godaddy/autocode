@@ -1472,34 +1472,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../vscode/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    VS Code extension
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../agent-step/" class="md-nav__link">
         
   
@@ -2209,7 +2181,7 @@
 <p>Status: proposed execution plan, not an executed validation report.
 Prepared against the working checkout on 2026-09-26, including uncommitted work.</p>
 <p>Execution update: current evidence and remaining coverage are recorded in
-<a href="https://github.com/charlieanna/autocode/blob/9d8fa22f3030513a9cb9fda00262adcf50425e91/VALIDATION.md"><code>VALIDATION.md</code></a>. Several initial harness blockers below have
+<a href="https://github.com/charlieanna/autocode/blob/3ea2fc44f26ece6ec797697f80c43756d1665c0f/VALIDATION.md"><code>VALIDATION.md</code></a>. Several initial harness blockers below have
 since been repaired; they describe the initial audit, not today's code. Synthetic
 <code>BUGFIX-01</code> and <code>FEATURE-01</code> now implement the T02/T03 fixtures. Campaign profiles
 use advertised GLM low/high/max and MiMo low/medium/high variants; GLM medium is
@@ -2232,7 +2204,7 @@ proves a safety case, not successful delivery. An exit code of zero proves neith
 <p>This plan does not authorize model spending, changes to another project, production
 deployments, process termination, or cleanup of existing runs. Approve each live
 case's fixture/project, scope, provider/model configuration, and budget first.
-Follow <a href="https://github.com/charlieanna/autocode/blob/9d8fa22f3030513a9cb9fda00262adcf50425e91/RELIABILITY.md">reliability priorities</a>; reuse suitable authorized
+Follow <a href="https://github.com/charlieanna/autocode/blob/3ea2fc44f26ece6ec797697f80c43756d1665c0f/RELIABILITY.md">reliability priorities</a>; reuse suitable authorized
 projects rather than creating arbitrary applications to fill the matrix.</p>
 <h2 id="2-preconditions">2. Preconditions<a class="headerlink" href="#2-preconditions" title="Permanent link">&para;</a></h2>
 <p>Complete T00 before interpreting higher-level results.</p>
@@ -2414,7 +2386,7 @@ bounded; "production ready" or "handle scale" is not an acceptance test.</p>
 <li><strong>Prove the oracle.</strong> Run the reference implementation and defect controls.
    Include a no-op implementation, an incorrect boundary result, a weakened test,
    and forged success evidence. Preserve results outside candidate control.</li>
-<li><strong>Exercise planning.</strong> Start with the real CLI or VS Code client, not pre-approved
+<li><strong>Exercise planning.</strong> Start with the CLI, skill command, or MCP server, not pre-approved
    state. Answer only actual question IDs. Check that answers are retained, known
    answers are not repeatedly requested under unchanged requirements, and open
    blockers cannot disappear without a recorded resolution.</li>
@@ -2430,7 +2402,7 @@ bounded; "production ready" or "handle scale" is not an acceptance test.</p>
 <li><strong>Validate independently.</strong> Run the protected oracle against the actual final
    candidate revision, not an earlier worktree or only the Builder's tests. Verify
    every required criterion, full flow, unresolved findings, and human review.</li>
-<li><strong>Check completion and restart.</strong> Saved status, CLI, and VS Code client must agree.
+<li><strong>Check completion and restart.</strong> Saved status, CLI, and the agent integration must agree.
    An unchanged completed run must not rebuild. Changed source/evidence must
    invalidate completion rather than reuse stale acceptance.</li>
 <li><strong>Close the case.</strong> Record elapsed/active time, reported usage including unknowns,
@@ -2774,7 +2746,7 @@ every model and frontend:</p>
 </tr>
 <tr>
 <td>Frontends</td>
-<td>Full CLI coverage; VS Code client T01/T06/T10 journeys on a fixture run</td>
+<td>CLI coverage, agent-step and MCP fixture runs, and the headless lifecycle scenario</td>
 </tr>
 <tr>
 <td>Platforms</td>
@@ -2918,7 +2890,7 @@ unassisted successful trial. Preserve the original failure and the intervention.
    declare dependable complex-project delivery based on fake fixtures alone.</li>
 </ol>
 <p>See also: <a href="../testing/">testing guide</a>, <a href="../workflow/">workflow</a>,
-<a href="../execution/">execution and recovery</a>, <a href="../providers/">providers</a> and <a href="https://github.com/charlieanna/autocode/blob/9d8fa22f3030513a9cb9fda00262adcf50425e91/scenarios/README.md">scenarios</a>.</p>
+<a href="../execution/">execution and recovery</a>, <a href="../providers/">providers</a> and <a href="https://github.com/charlieanna/autocode/blob/3ea2fc44f26ece6ec797697f80c43756d1665c0f/scenarios/README.md">scenarios</a>.</p>
 
 
 
