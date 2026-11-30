@@ -2207,7 +2207,9 @@ size of the effect, not its spread.</p>
 <h2 id="auto-lane">Auto lane<a class="headerlink" href="#auto-lane" title="Permanent link">&para;</a></h2>
 <p><code>--auto-lane</code> (new runs only, owner decision 2026-11-29) lets AutoCode pick the lane, so a person who does not
 know or care how small the task is never has to. The agent integration and terminal chat offer it as the <strong>Auto</strong> run mode,
-the default; the <strong>Slow lane</strong> and <strong>Fast lane</strong> stay exactly as above when the person picks one.</p>
+the default, and a new run from the command line takes it too unless it names its own lane, review routing,
+milestone checkpoints, Plan only, Review only or a conversation session, whose handoff needs the Plan Reviewer (owner request 2026-11-29); <code>--no-auto-lane</code> keeps the slow lane.
+The <strong>Slow lane</strong> and <strong>Fast lane</strong> stay exactly as above when the person picks one.</p>
 <p>The Planner's first complete draft decides, once per run, from facts read from the run and never asked of a
 model (<code>tools/autocode_auto_lane.py</code>):</p>
 <ul>
@@ -2226,7 +2228,7 @@ The decision, its reasons, the plan's size and the request's clarity are saved a
 <code>stage_decisions</code> shows the skipped planning reviews with "auto lane: the plan is small and clear". A follow-up
 keeps the run's lane; on a fast-lane run its draft skips the Plan Reviewer only when it qualifies too.</p>
 <p>The owner made the measured proof the condition for AutoCode choosing a lane: the same small catalog tasks run on
-both lanes, scored by their hidden tests (<a href="https://github.com/charlieanna/autocode/blob/cf64ca63cfe350aa5a2c5096e68a51ac6a667d51/docs/bugs/auto-lane-paired-runs.md">paired runs</a>).</p>
+both lanes, scored by their hidden tests (<a href="https://github.com/charlieanna/autocode/blob/83844b89cc6abddd508e961b5e5043ecbbb4798d/docs/bugs/auto-lane-paired-runs.md">paired runs</a>).</p>
 <h2 id="comparing-it-with-todays-pipeline">Comparing it with today's pipeline<a class="headerlink" href="#comparing-it-with-todays-pipeline" title="Permanent link">&para;</a></h2>
 <p><code>scenarios/run.py plan-compare</code> plans each request in <code>scenarios/planning.toml</code>
 twice, once with today's pipeline and once with <code>--adaptive-planning</code>. Each run
