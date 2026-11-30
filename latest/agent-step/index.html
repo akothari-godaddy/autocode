@@ -1968,7 +1968,7 @@
 
 
 <h1 id="autocode-inside-your-coding-agent">AutoCode inside your coding agent<a class="headerlink" href="#autocode-inside-your-coding-agent" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/224fca23e30566380440bb7adaa2fde4528d8761/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/cf64ca63cfe350aa5a2c5096e68a51ac6a667d51/README.md">← Back to README</a></p>
 <p>Most people already work in Claude Code, Codex or Cursor. AutoCode can run as one
 step inside that agent instead of replacing it: the agent starts an AutoCode run
 in the repository, tells you where it stands at each stop, passes on your plan
@@ -2042,7 +2042,10 @@ shows you these at each stop.</p>
   view you answered. Several answers to questions of the same request go in one
   call (<code>answer ID TEXT --and ID TEXT</code>, MCP <code>answers</code>), under that one token; the
   questions left return under a new token. When none are left, the run continues on
-  its own.</li>
+  its own. When the person takes the recommended answer, or only says yes to the
+  question that confirms what Requirements understood, the agent passes the question's
+  <code>proposed_default</code> (<code>plan</code> for that confirmation): any other words are read as a change,
+  so Requirements runs again and asks once more.</li>
 <li><strong>Continue</strong> works only when <code>needs.kind</code> is <code>continue</code>: the run needs nothing
   from anyone.</li>
 <li><strong>Pause</strong> (<code>pause</code>, or <code>stop_now</code> to end the running step at once) works only
@@ -2119,7 +2122,7 @@ Claude Code, in the terminal or the desktop app:</p>
 claude plugin install autocode@autocode
 </code></pre>
 <p>The plugin adds the AutoCode skill
-(<a href="https://github.com/charlieanna/autocode/blob/224fca23e30566380440bb7adaa2fde4528d8761/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
+(<a href="https://github.com/charlieanna/autocode/blob/cf64ca63cfe350aa5a2c5096e68a51ac6a667d51/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
 Ask for AutoCode in your own words in a Git repository, for example <em>"Use AutoCode to
 add a --json flag to the report command"</em>; Claude starts the run, shows you its
 questions and plan, and passes on only your answers and approval. Without the plugin,
@@ -2166,6 +2169,14 @@ every project: the agent cannot change them. With no flags, runs use the
 account and models <code>autocode setup</code> saved.</p>
 <p>For Codex, add it once:</p>
 <pre><code class="language-sh">codex mcp add autocode -- autocode mcp
+</code></pre>
+<p>Use the MCP server from Codex rather than the skill. The skill's steps start and supervise
+model processes, which Codex's sandbox refuses ("Cannot enumerate provider processes"), so
+each step would have to run outside the sandbox; the MCP server runs outside it already.
+Keep <code>wait_seconds</code> below Codex's tool timeout for the server (<code>tool_timeout_sec</code>, 60 seconds
+unless you set it). To try it without changing Codex's configuration:</p>
+<pre><code class="language-sh">codex exec -c 'mcp_servers.autocode.command=&quot;autocode&quot;' \
+  -c 'mcp_servers.autocode.args=[&quot;mcp&quot;,&quot;--workspace&quot;,&quot;.&quot;]' &quot;Use the autocode tools to ...&quot;
 </code></pre>
 <p>For Claude Code (<code>.mcp.json</code>) or Cursor (<code>.cursor/mcp.json</code> in the project, or <code>~/.cursor/mcp.json</code> globally), add:</p>
 <pre><code class="language-json">{
