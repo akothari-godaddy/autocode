@@ -1543,6 +1543,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#add-autocode-to-your-agents-with-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add AutoCode to your agents with setup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#claude-code-plugin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1898,6 +1909,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#add-autocode-to-your-agents-with-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add AutoCode to your agents with setup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#claude-code-plugin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1968,7 +1990,7 @@
 
 
 <h1 id="autocode-inside-your-coding-agent">AutoCode inside your coding agent<a class="headerlink" href="#autocode-inside-your-coding-agent" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/feed0c381b619568be08b16c14d22e80453adcc9/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/9cdf538cfe822c1e49eaa43ab4569ca873634f3d/README.md">← Back to README</a></p>
 <p>Most people already work in Claude Code, Codex or Cursor. AutoCode can run as one
 step inside that agent instead of replacing it: the agent starts an AutoCode run
 in the repository, tells you where it stands at each stop, passes on your plan
@@ -2037,6 +2059,11 @@ that say what happens next, unchanged: <code>status</code>, <code>done</code>, <
 offers) and <code>pull_request</code> (a finished run's pull request step), with the <code>progress</code> line, the <code>explanation</code>, the <code>run_dir</code>, and, while a plan
 waits for approval, the <code>plan</code> as <code>autocode --show-goal</code> prints it. The agent
 shows you these at each stop.</p>
+<p>The summary's <code>token</code> is the token the stop's step takes, whichever the stop (<code>needs.token</code>
+for an approval, <code>needs.resolver_token</code> for an answer), and <code>token_variable</code> names the
+environment variable a <code>-</code> reads it from; both are null while the run works or needs no token.
+<code>answer</code> also takes <code>QUESTION_ID=TEXT</code> and <code>--resolver-token</code>, the shape the view's
+<code>next_command</code> writes.</p>
 <ul>
 <li><strong>Plan approval</strong> (<code>needs.kind</code> <code>approve_plan</code>) takes <code>needs.token</code> from the view
   whose plan you approved. Approval authorizes AutoCode to change files, so the
@@ -2102,6 +2129,10 @@ process, and returns at once with <code>working: true</code>. While <code>workin
 other fields describe a run still at work: there is nothing to decide yet. Read
 the status again, with a wait (<code>--wait SECONDS</code>, MCP <code>wait_seconds</code>) shorter than
 the agent's own tool time limit, until <code>working</code> is false, then act on that stop.
+For example, Cursor moves a shell command to the background after 30 seconds, so
+<code>--wait 25</code> there; Claude Code's Bash tool allows two minutes by default, so up to
+<code>--wait 100</code>. The MCP route is free of the shell's limit; keep <code>wait_seconds</code> under
+the client's own tool-call limit.
 Every advancing call takes the same wait, so a short task can still finish in one
 call. While a run works, a call that would advance it again, its evidence, and a
 new start in the same workspace are refused, never queued. The background process
@@ -2116,6 +2147,27 @@ done</code>) and <code>progress</code> counts up from 1, with no <code>total</co
 takes is unknown. A client that resets its tool timeout on progress can then wait
 longer than that timeout in one call; any client can show the line to the person.
 A call without a token gets no notifications.</p>
+<h2 id="add-autocode-to-your-agents-with-setup">Add AutoCode to your agents with setup<a class="headerlink" href="#add-autocode-to-your-agents-with-setup" title="Permanent link">&para;</a></h2>
+<p><code>autocode setup</code> does this once for every coding agent it finds. In a terminal it lists
+Claude Code, Codex and Cursor where it finds them, says whether each already has
+AutoCode, then lists every change it would make and asks once before making any:</p>
+<ul>
+<li><strong>Claude Code:</strong> the skill in <code>~/.claude/skills/autocode</code> (<code>$CLAUDE_CONFIG_DIR/skills</code>
+  when that is set; nothing when the plugin below already carries it), and the MCP server
+  at user scope, through Claude Code's own <code>claude mcp add --scope user autocode -- autocode mcp</code>.</li>
+<li><strong>Codex:</strong> the skill in <code>~/.agents/skills/autocode</code>, the user skills folder Codex and other
+  agents read, and the MCP server, through <code>codex mcp add autocode -- autocode mcp</code>.</li>
+<li><strong>Cursor:</strong> the MCP server in <code>~/.cursor/mcp.json</code>, keeping every other entry there. A file
+  that is not a JSON object is reported and left as it is.</li>
+</ul>
+<p>The MCP entries name <code>autocode</code> by its full path, since an app opened from the desktop may not
+have your shell's <code>PATH</code>. The skill written is the one your installed AutoCode ships, so after an
+upgrade <code>autocode setup</code> offers to replace an older copy. Restart an agent that was already open
+so it loads AutoCode. <code>autocode setup --json</code> and a setup run outside a terminal change nothing in
+your agents; <code>--json</code> reports each change as <code>agents</code>. <code>autocode doctor</code> shows whether each agent
+it finds has AutoCode (its <code>agents</code> line) and names <code>autocode setup</code> when one does not.</p>
+<p>The agent starts AutoCode only when you ask for it by name: the skill says so, and a run uses your
+model account.</p>
 <h2 id="claude-code-plugin">Claude Code plugin<a class="headerlink" href="#claude-code-plugin" title="Permanent link">&para;</a></h2>
 <p>Install the <code>autocode</code> CLI once (<code>pipx install autocode-supervisor</code>, then
 <code>autocode setup</code>; see the <a href="../quickstart/">quickstart</a>), then add the plugin in
@@ -2132,7 +2184,7 @@ claude plugin install autocode@autocode
 latest GitHub release). Both find it through the repository's <code>skills.sh.json</code> and its
 <code>examples/agent-step/skills/autocode</code> directory.</p>
 <p>The plugin adds the AutoCode skill
-(<a href="https://github.com/charlieanna/autocode/blob/feed0c381b619568be08b16c14d22e80453adcc9/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
+(<a href="https://github.com/charlieanna/autocode/blob/9cdf538cfe822c1e49eaa43ab4569ca873634f3d/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
 Ask for AutoCode in your own words in a Git repository, for example <em>"Use AutoCode to
 add a --json flag to the report command"</em>; Claude starts the run, shows you its
 questions and plan, and passes on only your answers and approval. Without the plugin,
@@ -2143,7 +2195,7 @@ steps can also be run by hand. Each prints one JSON summary; a refusal exits 1 w
 the reason on stderr:</p>
 <pre><code class="language-sh">STEP=&quot;autocode agent-step&quot;
 $STEP start &quot;Add a --json flag to the report command&quot;
-$STEP status --wait 50
+$STEP status --wait 25
 AUTOCODE_RESOLVER_TOKEN=TOKEN $STEP answer QUESTION_ID &quot;Use snake_case keys&quot; --token -
 $STEP revise &quot;Keep the old text output as the default&quot;
 AUTOCODE_APPROVE_GOAL_TOKEN=TOKEN $STEP approve -

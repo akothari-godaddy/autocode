@@ -2022,7 +2022,7 @@
 
 
 <h1 id="quickstart">Quickstart<a class="headerlink" href="#quickstart" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/feed0c381b619568be08b16c14d22e80453adcc9/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/9cdf538cfe822c1e49eaa43ab4569ca873634f3d/README.md">← Back to README</a></p>
 <p>From nothing to a first reviewed change in about ten minutes. Each step links to the
 full guide when you need more.</p>
 <p>You need macOS or Linux (Windows through WSL), Python 3.11 or newer, Git,
@@ -2044,6 +2044,9 @@ you have neither, signs in what is not signed in yet, and asks which model and r
 level each stage runs. Every task uses that choice; change it later with
 <code>autocode stages choose</code>. If Claude Code or Codex is already signed in, setup reuses it.
 See <a href="../providers/">Providers</a> and <a href="../models/">Models</a>.</p>
+<p>Setup then lists the coding agents it finds (Claude Code, Codex, Cursor) and asks before
+adding AutoCode's skill and MCP server to them, so you can ask for AutoCode by name there
+(<a href="../agent-step/#add-autocode-to-your-agents-with-setup">what it adds</a>).</p>
 <h2 id="3-check-a-project">3. Check a project<a class="headerlink" href="#3-check-a-project" title="Permanent link">&para;</a></h2>
 <p>AutoCode works in a Git repository. Try it on a fresh one first:</p>
 <pre><code class="language-sh">mkdir hello-autocode &amp;&amp; cd hello-autocode
@@ -2055,14 +2058,14 @@ autocode doctor          # ends with &quot;ready for a first task&quot;
 <p>Use whichever you already work in. Each one shows you AutoCode's questions and plan, and
 nothing is built before you approve the plan.</p>
 <ul>
+<li><strong>Claude Code</strong> (terminal or desktop app), <strong>Codex</strong> or <strong>Cursor</strong>: once <code>autocode setup</code>
+  has added AutoCode to it, ask <em>"Use AutoCode to …"</em> (in Claude Code, <code>/autocode …</code> too).
+  Your agent shows you each question and the plan and passes on only your answers, plan
+  changes and approval. The change is made on a branch of its own, in a worktree: your
+  folder is not changed. Without setup, add the Claude Code plugin with
+  <code>/plugin install autocode --marketplace charlieanna/autocode</code>, or Codex's MCP server with
+  <code>codex mcp add autocode -- autocode mcp</code>.</li>
 <li><strong>Terminal:</strong> <code>autocode "your request"</code> opens a chat in the terminal.</li>
-<li><strong>Claude Code</strong> (terminal or desktop app): add the plugin once with
-  <code>/plugin install autocode --marketplace charlieanna/autocode</code>, then ask
-  <em>"Use AutoCode to …"</em>. Claude shows you each question and the plan and passes on only
-  your answers, plan changes and approval. From Claude Code or Codex the change is made
-  on a branch of its own, in a worktree, as in the other clients: your folder is not changed.</li>
-<li><strong>Codex:</strong> add the MCP server once with <code>codex mcp add autocode -- autocode mcp</code>, then
-  ask Codex to use the autocode tools.</li>
 </ul>
 <p>See <a href="../agent-step/">AutoCode inside your coding agent</a> for the skill and MCP setup.
 Use <a href="../task-lanes/#watching-every-run"><code>autocode board</code></a> to see runs across projects.</p>
