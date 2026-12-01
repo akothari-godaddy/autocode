@@ -2100,7 +2100,7 @@
 
 
 <h1 id="execution-and-completion">Execution and completion<a class="headerlink" href="#execution-and-completion" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/9032ead9d95f21f7d9032ed5d6ae6c9b2e84021f/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/feed0c381b619568be08b16c14d22e80453adcc9/README.md">← Back to README</a></p>
 <p>This page covers independent milestone Builders, milestone checkpoints and acceptance,
 open findings, timeouts and recovery, and the completion gate.</p>
 <h2 id="the-projects-own-tests-as-examples">The project's own tests as examples<a class="headerlink" href="#the-projects-own-tests-as-examples" title="Permanent link">&para;</a></h2>
@@ -2198,8 +2198,8 @@ an incomplete or manually modified checkout pauses for inspection without overwr
 <code>milestone_id</code>, <code>status</code>, <code>workspace</code>, and <code>run_dir</code>. Integrated batches move to
 <code>state.orchestration_history</code>, and <code>deferred</code> lists the members left to a serial build
 (worker status <code>SERIAL_ESCALATION</code>). A batch in which every member deferred moves there
-with status <code>DEFERRED</code> and nothing integrated. The dashboard labels <code>orchestrator</code> as
-runner-owned and displays saved batch/worker statuses and worktree/log locations.
+with status <code>DEFERRED</code> and nothing integrated. <code>orchestrator</code> is runner-owned (no
+model), and saved batch/worker statuses record worktree and log locations.
 Those statuses are checkpoint reports, not proof that worker processes are currently
 alive.</p>
 <h2 id="report-only-repair">Report-only repair<a class="headerlink" href="#report-only-repair" title="Permanent link">&para;</a></h2>
@@ -2487,17 +2487,17 @@ before a PASS is accepted, the runner requires its own current execution of each
 <li><strong>What is refused.</strong> A check that runs <code>git status</code> is refused before anything
   runs: it reads the working tree's state, not the product, and once the work is
   committed and merged it lists nothing
-  (<a href="https://github.com/charlieanna/autocode/blob/9032ead9d95f21f7d9032ed5d6ae6c9b2e84021f/docs/bugs/2026-10-06-replay-uncommitted-git-state.md">bug note</a>). So a new plan
+  (<a href="https://github.com/charlieanna/autocode/blob/feed0c381b619568be08b16c14d22e80453adcc9/docs/bugs/2026-10-06-replay-uncommitted-git-state.md">bug note</a>). So a new plan
   that names <code>git status</code> is refused when its author hands it in: a criterion's
   verification method, a task's validation plan or requirements, a progressive
   slice's check, a user's <code>--edit-goal</code> or <code>--goal-file</code>. The Planner, Plan Reviewer, Completion
   Reviewer or Resolver gets its report back for repair, with every such row named.
-  A contract approved before this rule is not checked again (<a href="https://github.com/charlieanna/autocode/blob/9032ead9d95f21f7d9032ed5d6ae6c9b2e84021f/docs/bugs/2026-10-07-plan-names-git-status.md">bug note</a>).
+  A contract approved before this rule is not checked again (<a href="https://github.com/charlieanna/autocode/blob/feed0c381b619568be08b16c14d22e80453adcc9/docs/bugs/2026-10-07-plan-names-git-status.md">bug note</a>).
   A new plan with a command that <code>/bin/sh</code> cannot parse is refused at the same
   points, in the same repair. The replay runs each planned command with
   <code>/bin/sh -c</code>, so the runner asks that shell to read the command with <code>sh -n</code>,
   which runs nothing. A live step with backticks inside double quotes could
-  never run (<a href="https://github.com/charlieanna/autocode/blob/9032ead9d95f21f7d9032ed5d6ae6c9b2e84021f/docs/bugs/2026-10-07-plan-check-shell-syntax.md">bug note</a>).</li>
+  never run (<a href="https://github.com/charlieanna/autocode/blob/feed0c381b619568be08b16c14d22e80453adcc9/docs/bugs/2026-10-07-plan-check-shell-syntax.md">bug note</a>).</li>
 <li><strong>A validate task's new steps are run when it is written.</strong> A Completion
   Reviewer or Resolver that finds a criterion without evidence hands the Tester a
   validate task, with steps of its own. Such a step must exit 0 in this replay,
@@ -2510,7 +2510,7 @@ before a PASS is accepted, the runner requires its own current execution of each
   the last accepted validation passed on this same source, is not run again here,
   and a failure the base revision has identically is the base's, as below. An
   implement task's steps are not run: they may fail until the Builder works
-  (<a href="https://github.com/charlieanna/autocode/blob/9032ead9d95f21f7d9032ed5d6ae6c9b2e84021f/docs/bugs/2026-11-13-task-kind-survey.md">task-kind survey</a>, section 36).</li>
+  (<a href="https://github.com/charlieanna/autocode/blob/feed0c381b619568be08b16c14d22e80453adcc9/docs/bugs/2026-11-13-task-kind-survey.md">task-kind survey</a>, section 36).</li>
 <li><strong>When one does not reproduce.</strong> The Tester's report is rejected with the
   command, the runner's exit code and the end of its output. The Tester then runs
   again on the same source, once, and is told the command, how its replay ended
@@ -2911,7 +2911,7 @@ plan and review approval the harness gave a run must also be listed among that r
 and so must each budget pause the scenario's person acknowledged, as the resume that names it.
 In a components scenario each such gate names the task run it was given to, so an
 approval listed only in another component's run fails
-(<a href="https://github.com/charlieanna/autocode/blob/9032ead9d95f21f7d9032ed5d6ae6c9b2e84021f/scenarios/README.md">scenarios/README.md</a>).</p>
+(<a href="https://github.com/charlieanna/autocode/blob/feed0c381b619568be08b16c14d22e80453adcc9/scenarios/README.md">scenarios/README.md</a>).</p>
 <h4 id="required-approver">Required approver<a class="headerlink" href="#required-approver" title="Permanent link">&para;</a></h4>
 <p>A team that wants only named people to approve can list their Git email addresses as
 <code>require-approver</code> in its <a href="../cli/#project-settings">project settings</a>:</p>
@@ -3088,9 +3088,8 @@ delegated to it.
 The task conversation also receives durable role-based progress messages: stage
 transitions, blockers with next steps, completion, and a heartbeat every 60 seconds
 while the code runner observes an active stage or Builder batch. Parallel-worker
-status changes publish immediately at checkpoints. Autocode UI shares the same
-stage-transition notifications. Updates appear in the dashboard conversation and
-terminal stderr; existing JSON stdout interfaces remain unchanged. Repeated
+status changes publish immediately at checkpoints. Updates appear on terminal
+stderr; existing JSON stdout interfaces remain unchanged. Repeated
 heartbeats replace the previous heartbeat, and the latest 100 messages are retained
 across restarts. These are local task updates, not push messages into external chat
 applications. Existing raw event logs remain available for complete history.
@@ -3254,9 +3253,8 @@ milestone criteria it was raised under, and a report closes it only if that repo
 reviewed all of those criteria. A validation of different work, or a report-only
 repair that reformats an earlier report, leaves the finding open and marks it as
 not rechecked. Findings written only as prose in <code>next_task.requirements</code>
-are not tracked. Role handoffs include <code>open_findings</code> for both reviewers, and the
-dashboard's task view shows the list with each finding's source, fix task and
-repeat count. <code>unresolved_findings</code> still holds the Tester's latest findings unchanged.</p>
+are not tracked. Role handoffs include <code>open_findings</code> for both reviewers, listing
+each finding's source, fix task and repeat count. <code>unresolved_findings</code> still holds the Tester's latest findings unchanged.</p>
 <p>When you approve a revision that moves an acceptance criterion to another
 milestone, open findings recorded against that criterion move with it, in the
 same approval. Each finding is attributed to the milestone that now owns each
@@ -3724,8 +3722,8 @@ The planning extension requires a changed accepted plan and matching review/revi
 evidence; it is not granted for narrative churn or recycled failed calls.</p>
 <p><strong>Resolver is the only human-request publisher.</strong> Other roles stage internal
 proposals. The serialized runner boundary first evaluates permitted recovery or
-the human-only decision, then issues a bound request before status, chat or the
-dashboard may present actionable controls. Draft questions remain in the sealed
+the human-only decision, then issues a bound request before status, chat or an
+agent client may present actionable controls. Draft questions remain in the sealed
 draft but are not actionable merely because a model wrote them. Read-only views
 verify receipts; they do not create authority. Project-free intake also uses the
 Resolver request-only adapter, without fabricating a run or approved contract.</p>
@@ -3897,7 +3895,7 @@ ways on:</p>
   <code>uncontained_tools_accepted</code> user event with the time and reason. Each such stage record says
   <code>uncontained_tools: true</code>, and the status view says <code>tool_containment:
   "uncontained_user_accepted"</code>. Only that flag sets it: no environment variable,
-  model output or dashboard default.</li>
+  model output or client default.</li>
 </ul>
 <p>If the boundary was available at setup but fails at a launch (for example OpenCode
 was upgraded mid-run), the run still pauses as <code>PAUSED_TOOL_CONTAINMENT</code>; that
