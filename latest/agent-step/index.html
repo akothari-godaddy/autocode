@@ -1968,7 +1968,7 @@
 
 
 <h1 id="autocode-inside-your-coding-agent">AutoCode inside your coding agent<a class="headerlink" href="#autocode-inside-your-coding-agent" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/e4072bed96f7786e511a8209addaf03510afa26a/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/0b7367cef12f37c49306170a47eef9320de52575/README.md">← Back to README</a></p>
 <p>Most people already work in Claude Code, Codex or Cursor. AutoCode can run as one
 step inside that agent instead of replacing it: the agent starts an AutoCode run
 in the repository, tells you where it stands at each stop, passes on your plan
@@ -1985,7 +1985,7 @@ integrations do this, with the same operations:</p>
 <tbody>
 <tr>
 <td>Start a run; it works until it needs you or completes</td>
-<td><code>start "REQUEST" [--workflow KIND] [--mode ID] [-- FLAGS]</code></td>
+<td><code>start "REQUEST" [--context TEXT \| --context-file PATH] [--workflow KIND] [--mode ID] [-- FLAGS]</code></td>
 <td><code>autocode_start</code></td>
 </tr>
 <tr>
@@ -2132,7 +2132,7 @@ claude plugin install autocode@autocode
 latest GitHub release). Both find it through the repository's <code>skills.sh.json</code> and its
 <code>examples/agent-step/skills/autocode</code> directory.</p>
 <p>The plugin adds the AutoCode skill
-(<a href="https://github.com/charlieanna/autocode/blob/e4072bed96f7786e511a8209addaf03510afa26a/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
+(<a href="https://github.com/charlieanna/autocode/blob/0b7367cef12f37c49306170a47eef9320de52575/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
 Ask for AutoCode in your own words in a Git repository, for example <em>"Use AutoCode to
 add a --json flag to the report command"</em>; Claude starts the run, shows you its
 questions and plan, and passes on only your answers and approval. Without the plugin,
@@ -2166,7 +2166,13 @@ branch and merge it when it is done.</p>
 <p><code>revise</code> passes the person's requested changes to a plan that waits for approval;
 AutoCode drafts a revised plan, which comes back for approval under a new token.
 <code>follow-up</code> asks a finished run for the next change: it goes back through
-Requirements and the plan on the same branch, like the first request.</p>
+Requirements and the plan on the same branch, like the first request.
+When earlier turns in your coding session already investigated a bug or inspected
+code before calling AutoCode, <code>--context TEXT</code> or <code>--context-file PATH</code> on <code>start</code>
+and <code>follow-up</code> (MCP <code>context</code>) hands those reproduction outputs, stack traces,
+<code>path:line</code> notes and root-cause hypotheses to Requirements and the Planner
+separately from <code>brief</code>, so AutoCode saves the rediscovery without recording
+unconfirmed outer-agent hypotheses as requirements you stated.</p>
 <h2 id="mcp-server">MCP server<a class="headerlink" href="#mcp-server" title="Permanent link">&para;</a></h2>
 <pre><code class="language-sh">autocode mcp --workspace /path/to/project -- --engine claude
 </code></pre>
