@@ -2444,7 +2444,7 @@
 
 
 <h1 id="cli-reference">CLI reference<a class="headerlink" href="#cli-reference" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/e4f96be4eaa4558c0079c36ca52b91ff962dac2d/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/0453a9beecbbba059a3da4fdce6208e268b23eb7/README.md">← Back to README</a></p>
 <p>Use <code>autocode</code> for tasks and its subcommands for related work. <code>autocode --help</code>
 shows the short command overview; <code>autocode --help-all</code> lists every run option,
 and <code>autocode COMMAND --help</code> shows that command's options. This reference lists the accepted public flags, including advanced run
@@ -2555,8 +2555,8 @@ See <a href="../task-run/#worktrees-for-clients">Worktrees for clients</a>.</p>
 <td>Put a finished run's branch up for review with no model call: push the branch of a run that worked in a worktree of its own and open (or update) its draft pull request, with the run's evidence report as its body. Without <code>--open</code> it checks everything and prints the pull request it would open. Refused when the run is not done, worked in your folder, its source is no longer what its validation checked, or the project has no GitHub remote. The status view names it as <code>pull_request.next_command</code>, and a follow-up asking for a pull request runs it (see <a href="../task-run/#pull-request-from-a-finished-run">Pull request from a finished run</a>).</td>
 </tr>
 <tr>
-<td><code>autocode verify [--workspace PATH] [--base REF] [--test-command CMD] [--timeout S] [--json]</code></td>
-<td>Check a change you already made, with no plan and no model call: everything that differs from <code>--base</code> (default <code>HEAD</code>), uncommitted and untracked files included. It runs the project's tests on the base and on the change, each in a scratch copy, and reports the tests the change breaks, the changed tests that fail, the tests that show the change, and what it could not establish. It changes nothing in your folder except its evidence under <code>.autocode/verify/</code>. Fixing what it finds is a new task.</td>
+<td><code>autocode verify [--workspace PATH] [--base REF] [--test-command CMD] [--timeout S] [--producer TOOL] [--no-review] [--json]</code></td>
+<td>Check a change you already made, with no plan: everything that differs from <code>--base</code> (default <code>HEAD</code>), uncommitted and untracked files included. It runs the project's tests on the base and on the change, each in a scratch copy, and reports the tests the change breaks, the changed tests that fail, the tests that show the change, and what it could not establish. Then one read-only review by another vendor's model reads the diff and those results and lists the defects the change introduces; a blocking finding counts as a defect. The reviewer is the first signed-in tool of another vendor than the one that wrote the change (<code>--producer</code>, else Claude Code when it runs the command, else the project's <code>engine</code>); with none signed in the review is reported as not established. It changes nothing in your folder except its evidence under <code>.autocode/verify/</code>. Fixing what it finds is a new task.</td>
 </tr>
 <tr>
 <td><code>autocode capture --output FILE -- COMMAND</code></td>
@@ -2721,7 +2721,7 @@ they do not represent charges.</p>
 and keeps every output inside its new directory. To choose where it goes, use
 <code>autocode demo --directory /path/to/new-demo</code>; the directory must not exist.
 Remove that directory after inspection. Fake-provider evidence demonstrates the
-workflow and is separate from the <a href="https://github.com/charlieanna/autocode/blob/e4f96be4eaa4558c0079c36ca52b91ff962dac2d/RELIABILITY.md">real-model reliability results</a>.</p>
+workflow and is separate from the <a href="https://github.com/charlieanna/autocode/blob/0453a9beecbbba059a3da4fdce6208e268b23eb7/RELIABILITY.md">real-model reliability results</a>.</p>
 <h2 id="common-flags">Common flags<a class="headerlink" href="#common-flags" title="Permanent link">&para;</a></h2>
 <h3 id="supplying-a-brief">Supplying a brief<a class="headerlink" href="#supplying-a-brief" title="Permanent link">&para;</a></h3>
 <table>
@@ -3365,7 +3365,7 @@ changes. Select the exact displayed choice with the normal <code>--answer</code>
 the runner applies that choice's settings and records their old/new values.
 Declining changes no timeout. These decisions preserve the approved goal and
 elapsed run budget. Legacy prose-only consent changes no runner setting; see
-<a href="https://github.com/charlieanna/autocode/blob/e4f96be4eaa4558c0079c36ca52b91ff962dac2d/docs/bugs/permission-timeout-consent.md">timeout permission payloads</a>.</p>
+<a href="https://github.com/charlieanna/autocode/blob/0453a9beecbbba059a3da4fdce6208e268b23eb7/docs/bugs/permission-timeout-consent.md">timeout permission payloads</a>.</p>
 <p>An accepted parallel <code>--retry-builder</code> copies the run's saved operator tool,
 stage and milestone bounds (<code>--max-tool-seconds</code>, <code>--max-stage-seconds</code>,
 <code>--max-milestone-seconds</code>) to only those members. Save these limits separately
@@ -3914,8 +3914,8 @@ also accepts <code>-h</code> / <code>--help</code>.</p>
 </tr>
 <tr>
 <td><code>autocode verify</code></td>
-<td><code>--workspace</code>, <code>--base</code>, <code>--test-command</code>, <code>--timeout</code>, <code>--json</code></td>
-<td>The Git checkout to check (default: the one the current folder is in); the revision the change is compared with (default <code>HEAD</code>); the command that runs the tests (default: the project's <code>test-command</code>, or the detected suite); seconds each test run may take (default 900); print the report as JSON.</td>
+<td><code>--workspace</code>, <code>--base</code>, <code>--test-command</code>, <code>--timeout</code>, <code>--producer</code>, <code>--no-review</code>, <code>--json</code></td>
+<td>The Git checkout to check (default: the one the current folder is in); the revision the change is compared with (default <code>HEAD</code>); the command that runs the tests (default: the project's <code>test-command</code>, or the detected suite); seconds each test run may take (default 900); the tool that wrote the change (<code>claude</code>, <code>codex</code>, <code>agy</code> or <code>gemini</code>), so a tool of another vendor reviews it; run the tests only, with no model review; print the report as JSON.</td>
 </tr>
 <tr>
 <td><code>autocode checkpoint</code></td>
@@ -4556,7 +4556,7 @@ repair calls counted separately), and the code changes against the task's base c
 including new untracked files, plus a summary of the run's always-on <a href="../execution/#activity-log">activity log</a>.
 <code>--out</code> saves <code>analysis.md</code>, the full <code>changes.diff</code> and a copy of <code>activity.jsonl</code>.</p>
 <p>To lock a Claude Code agent to it, launch the agent from a copy of
-<a href="https://github.com/charlieanna/autocode/blob/e4f96be4eaa4558c0079c36ca52b91ff962dac2d/examples/agent-operator"><code>examples/agent-operator</code></a>: its <code>.claude/settings.json</code>
+<a href="https://github.com/charlieanna/autocode/blob/0453a9beecbbba059a3da4fdce6208e268b23eb7/examples/agent-operator"><code>examples/agent-operator</code></a>: its <code>.claude/settings.json</code>
 allows only <code>autocode unattended</code> and read-only tools, denies edits and other
 AutoCode or provider commands, and uses <code>dontAsk</code> so anything else is refused
 without a prompt. Its <code>CLAUDE.md</code> has the agent report stops verbatim and, after completion,
@@ -4676,7 +4676,7 @@ compatibility.</p>
 <tr>
 <td><code>autocode verify</code></td>
 <td>No defect found, or nothing changed.</td>
-<td>A test the change breaks, or a changed test that fails.</td>
+<td>A test the change breaks, a changed test that fails, or a blocking finding of the review.</td>
 <td>Not a Git checkout, an unknown base, an unreadable project setting, or usage error.</td>
 </tr>
 <tr>
