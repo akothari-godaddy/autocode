@@ -11,10 +11,17 @@ PR template asks for an entry here; a change without one is incomplete.
 
 ### Added
 
-- **Replayed open-source bug fixes as benchmark cases** ([replaying upstream fixes](scenarios/README.md#replaying-upstream-fixes)): `scenarios/oss_replay.py add` turns a merged upstream fix into a `bugfix-realrepo-*` scenario whose holdout is the maintainer's own regression tests, and `score` compares every delivery's size and files with the maintainer's fix. Eight cases from go-chi/chi, spf13/cobra, jd/tenacity, pallets/click and python-attrs/attrs. `scenarios/run.py compare --baseline claude` adds a single-pass Claude Code baseline.
+- **`autocode usage stats`: what AutoCode's checks caught.** Across your live runs it counts the
+  problems the Tester, Completion Reviewer and runner checks found and the Builder fixed, plans and
+  Builder work sent back, regression proofs that refused a change, and answers that cited checks
+  that never ran ([What the checks caught](docs/cost-reporting.md#what-the-checks-caught)).
 
 ### Changed
 
+- **Smaller Completion Reviewer prompts.** The runner's bookkeeping for each replayed check (loaded
+  modules, the supervising process tree, scheduling detail) and the protected-test file inventories now
+  sit in the run's hash-pinned context artifact instead of inline. Every verdict, exit code, test result
+  and output stays inline. In paired live runs the Completion Reviewer's first request was 10% smaller and each review cost 13% less.
 - **Streamlined Requirements handoff from Cursor, Claude Code, Codex and other coding agents** ([agent step](docs/agent-step.md)): runs started through `autocode agent-step` or `autocode mcp` still run Requirements and keep spec-first protected acceptance tests, stopping at `answer` whenever Requirements finds open questions, unconfirmed assumptions, approach choices or cross-repository scope, and now advance straight into planning (`approve_plan`) without a redundant understanding-confirmation stop when nothing is left open. The skill and MCP instructions also compile decisions and constraints already settled in earlier chat turns into `start`'s brief so Requirements does not re-ask them, let you discuss repository tradeoffs freely at stops before answering, and expand `proposed_default` when you explicitly ask to use recommended defaults. `agent-step evidence` and `autocode_evidence` also accept recorded evidence reports for unified-pipeline review, design and discuss runs (`run.workflow`) on large repositories.
 
 ### Fixed
