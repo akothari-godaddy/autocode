@@ -1968,7 +1968,7 @@
 
 
 <h1 id="autocode-inside-your-coding-agent">AutoCode inside your coding agent<a class="headerlink" href="#autocode-inside-your-coding-agent" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/0453a9beecbbba059a3da4fdce6208e268b23eb7/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/0f1a6e9b5d0024fedcfcff206a472e3b8009ae4a/README.md">← Back to README</a></p>
 <p>Most people already work in Claude Code, Codex or Cursor. AutoCode can run as one
 step inside that agent instead of replacing it: the agent starts an AutoCode run
 in the repository, tells you where it stands at each stop, passes on your plan
@@ -2018,10 +2018,15 @@ integrations do this, with the same operations:</p>
 <td><code>evidence [--markdown]</code></td>
 <td><code>autocode_evidence</code></td>
 </tr>
+<tr>
+<td>Check a change already made: its tests and another vendor's review, with no plan</td>
+<td><code>verify [--base REF] [--producer TOOL] [--no-review] [--check ID] [--wait SECONDS]</code></td>
+<td><code>autocode_verify</code></td>
+</tr>
 </tbody>
 </table>
 <p>Both reach a run only through the <a href="../task-run/">task-run interface</a> (<code>TaskRun</code>
-and its status view), like any other integration, and use only the Python
+and its status view), and a check only through <code>autocode verify --json</code>, like any other integration, and use only the Python
 standard library: installing AutoCode is all either needs, and neither adds a
 dependency.</p>
 <h2 id="what-the-agent-may-and-may-not-decide">What the agent may and may not decide<a class="headerlink" href="#what-the-agent-may-and-may-not-decide" title="Permanent link">&para;</a></h2>
@@ -2127,7 +2132,7 @@ claude plugin install autocode@autocode
 latest GitHub release). Both find it through the repository's <code>skills.sh.json</code> and its
 <code>examples/agent-step/skills/autocode</code> directory.</p>
 <p>The plugin adds the AutoCode skill
-(<a href="https://github.com/charlieanna/autocode/blob/0453a9beecbbba059a3da4fdce6208e268b23eb7/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
+(<a href="https://github.com/charlieanna/autocode/blob/0f1a6e9b5d0024fedcfcff206a472e3b8009ae4a/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
 Ask for AutoCode in your own words in a Git repository, for example <em>"Use AutoCode to
 add a --json flag to the report command"</em>; Claude starts the run, shows you its
 questions and plan, and passes on only your answers and approval. Without the plugin,
@@ -2212,18 +2217,28 @@ are still working), <code>needs</code> (only runs that need you) or <code>all</c
 listed project as <code>workspace</code>. With the skill, the agent runs <code>autocode runs --all
 --active --json</code> for the same rows, and <code>--workspace PATH</code> on a step acts in that project.</p>
 <h2 id="verify-a-change-you-made">Verify a change you made<a class="headerlink" href="#verify-a-change-you-made" title="Permanent link">&para;</a></h2>
-<p>To have AutoCode judge a change the agent already made, start a review run that
-names the change and what it should do, then read the evidence:</p>
+<p>To check a change the agent or the person already made, uncommitted or on a branch, the agent runs
+<a href="../cli/#entry-points"><code>autocode verify</code></a> for you: no run, no plan and no approval (owner decision
+2026-11-30). It compares everything that differs from <code>HEAD</code> (or <code>base</code>), untracked files included,
+runs the project's tests on the base and on the change in scratch copies, then has one model of another
+vendor review the diff and those results. It writes nothing in your folder but its evidence under
+<code>.autocode/verify/</code>.</p>
 <ul>
-<li>skill: <code>$STEP start "Review the uncommitted change in this workspace (git diff HEAD). It should ..." --workflow review -- FLAGS</code>, then <code>$STEP evidence --markdown</code>;</li>
-<li>MCP: <code>autocode_start</code> with <code>{"brief": "Review the uncommitted change ...", "workflow": "review"}</code>, then <code>autocode_evidence</code>.</li>
+<li>skill: <code>$STEP verify --producer claude --wait 50</code>, then, while <code>working</code> is true,
+  <code>$STEP verify --check CHECK --wait 50</code>;</li>
+<li>MCP: <code>autocode_verify</code> with <code>{"producer": "codex", "wait_seconds": 50}</code>, then with <code>{"check": CHECK}</code>.</li>
 </ul>
-<p>A review run takes the same path as every task (#3010): Requirements, the Planner and
-the Plan Reviewer plan what the review delivers, the person approves that plan, and the
-Builder, Tester and Completion Reviewer deliver and check it
-(<a href="../workflow/#the-flow">the flow</a>). <code>--workflow review</code> labels the run and its report, and,
-unless the person chose another <code>--mode</code>, starts it in the Review only mode, which writes
-nothing but <code>review/findings.json</code> and works in the folder, where the change is.</p>
+<p><code>producer</code> is the tool that wrote the change: the agent passes its own when it made it, so the review
+is by another vendor (Claude Code is also recognized without it). The check works in a process of its
+own, like a run, so no call waits longer than <code>wait</code>. It ends <code>done</code> with <code>report</code> (the tests the change
+breaks as <code>regressions</code>, changed tests that fail, the review's <code>findings</code>, and what it could not
+establish as <code>unverified</code>) and <code>defects</code>, its count of the tests it breaks, failing changed tests and
+blocking findings; or <code>failed</code> with <code>error</code> when it could not check (not a Git checkout, an unknown
+base). The agent tells you the defects and fixes them only when you ask: fixing is a task, planned and
+approved like any other.</p>
+<p>A longer, planned review of a change is still a review run: <code>start "Review the uncommitted change ..."
+--workflow review</code> (MCP: <code>autocode_start</code> with <code>"workflow": "review"</code>). It takes the same path as every
+task (#3010) and starts in the Review only mode, which writes nothing but <code>review/findings.json</code>.</p>
 
 
 
