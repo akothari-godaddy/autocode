@@ -1990,7 +1990,7 @@
 
 
 <h1 id="autocode-inside-your-coding-agent">AutoCode inside your coding agent<a class="headerlink" href="#autocode-inside-your-coding-agent" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/9cdf538cfe822c1e49eaa43ab4569ca873634f3d/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/1333bb2ced4d23f87bc8dbdd677001a9d4d20397/README.md">← Back to README</a></p>
 <p>Most people already work in Claude Code, Codex or Cursor. AutoCode can run as one
 step inside that agent instead of replacing it: the agent starts an AutoCode run
 in the repository, tells you where it stands at each stop, passes on your plan
@@ -2107,11 +2107,17 @@ environment variable a <code>-</code> reads it from; both are null while the run
 MCP <code>mode</code>, an id from <code>autocode modes list</code>: <code>auto</code>, the default, where AutoCode picks
 the lane from the first plan; <code>full</code>, the Slow lane; <code>fast</code>, the Fast lane; <code>plan</code>, Plan
 only; <code>review</code>, Review only), and of the default place a new chat in the folder works (<code>autocode worktrees list</code>): in a Git checkout,
-a worktree and branch of its own. Requirements checks your request against the repository:
+a worktree and branch of its own. When you ask your coding agent to delegate a task to AutoCode, the skill and MCP
+instructions have it dispatch at once, with your request, the terminal output or stack trace already visible and
+every agreed decision in <code>brief</code>, without exploring or reading the repository first or attempting a preliminary
+fix (Requirements inspects the repository itself) and without editing files in the workspace before starting a run
+or while a run is working. Requirements checks your request against the repository:
 when open questions, unconfirmed assumptions, approach alternatives or cross-repository
-scope need your decision, the run stops at <code>answer</code> so you can discuss codebase tradeoffs
-with your coding agent and reply (including saying <em>"use the recommended defaults"</em> for
-questions that carry a <code>proposed_default</code>); when nothing is left open, it moves straight
+scope need your decision, the run stops at <code>answer</code> so you can still discuss codebase tradeoffs
+with your coding agent and reply (including saying <em>"default"</em> or <em>"use the recommended defaults"</em> for
+questions that carry a <code>proposed_default</code>: a reply of <em>"default"</em> is expanded into each question's
+<code>proposed_default</code> in one call, and the agent asks you for any question whose <code>proposed_default</code> is empty);
+when nothing is left open, it moves straight
 into its own worktree, prepares the plan and stops at <code>approve_plan</code>, keeping spec-first
 protected acceptance tests. If you already hashed out requirements and constraints in chat
 before starting AutoCode, the skill and MCP instructions tell the agent to pack every
@@ -2184,7 +2190,7 @@ claude plugin install autocode@autocode
 latest GitHub release). Both find it through the repository's <code>skills.sh.json</code> and its
 <code>examples/agent-step/skills/autocode</code> directory.</p>
 <p>The plugin adds the AutoCode skill
-(<a href="https://github.com/charlieanna/autocode/blob/9cdf538cfe822c1e49eaa43ab4569ca873634f3d/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
+(<a href="https://github.com/charlieanna/autocode/blob/1333bb2ced4d23f87bc8dbdd677001a9d4d20397/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
 Ask for AutoCode in your own words in a Git repository, for example <em>"Use AutoCode to
 add a --json flag to the report command"</em>; Claude starts the run, shows you its
 questions and plan, and passes on only your answers and approval. Without the plugin,
