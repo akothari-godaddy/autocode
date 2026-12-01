@@ -39,6 +39,23 @@ PR template asks for an entry here; a change without one is incomplete.
 
 ### Fixed
 
+- **A report repair whose provider ended the call is retried, not stranded.** A read-only report repair that
+  exited without a confirmed result (a provider wrapper that exited 1) ended the run with no action, after its
+  build and proof had passed. It is now retried within the remaining report-repair allowance, as a timed-out
+  repair already was, when its source is unchanged and no completed turn may hold a result (#4339).
+- **The regression proof runs the detected suite with the environment the approved plan declares.** When every
+  approved command for the detected runner starts with the same `env NAME=value` (a Go project whose tests build
+  only with `GOARCH=amd64`), the proof, its run of the original code and every command derived from that suite
+  now run with it, in their own processes. Before, the proof ran plain `go test`, failed to build, and Completion
+  asked the person to configure the runner, which no answer could do (#4327).
+- **`autocode report-check` names a Tester's changed-line decision the runner would refuse.** An accepted
+  `missing_test`, an empty reason or no evidence in `changed_code_exceptions` passed the check and was refused
+  only after the stage finished; the check and the runner now name the same defect in the same words (#4318).
+- **Approving an approach starts the job Requirements named.** When Requirements asked only how to do the
+  task (no assumptions to confirm), answering `plan` went on to planning with no job named, so the run and
+  its report had no workflow kind (#4321). The scenario oracle also accepts an original test that the
+  approved plan lists as replaced, as the 2026-11-13 decision allows.
+- **`autocode runs --all --json` no longer rehashes AutoCode's own sources once per listed run** (#4305).
 - **A task that lists a criterion by its wording is assigned with the criterion's id.** A review's next task
   (and a plan's first task) lists the criteria it owns by id. One that wrote a criterion's full approved wording
   there was refused with "Task criteria must reference the approved brief", which did not say what to list, and a
