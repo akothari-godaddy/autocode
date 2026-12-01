@@ -2444,7 +2444,7 @@
 
 
 <h1 id="cli-reference">CLI reference<a class="headerlink" href="#cli-reference" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/c9bceb52229cb3b8aadd141673cb7eb2ee48a849/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/a1d2ab0f7f9eb5e5cfe0646c0e4b7a0ecbfb8f84/README.md">← Back to README</a></p>
 <p>Use <code>autocode</code> for tasks and its subcommands for related work. <code>autocode --help</code>
 shows the short command overview; <code>autocode --help-all</code> lists every run option,
 and <code>autocode COMMAND --help</code> shows that command's options. This reference lists the accepted public flags, including advanced run
@@ -2539,8 +2539,8 @@ See <a href="../task-run/#worktrees-for-clients">Worktrees for clients</a>.</p>
 <td>Start a run in another registered project for work a run's request places there, show the change set the linked runs form, approve all their plans at once, check them together with an integration command, and write the section each pull request carries (see <a href="../task-run/#linked-runs">Linked runs</a>).</td>
 </tr>
 <tr>
-<td><code>autocode arena init\|ingest\|cases\|run\|report\|propose\|annotate\|compare</code></td>
-<td>Run independent benchmark cases, append evidence-backed failure investigations and compare candidate cohorts (see <a href="../arena/">Arena</a>).</td>
+<td><code>autocode arena init\|ingest\|cases\|run\|report\|scorecard\|propose\|annotate\|compare</code></td>
+<td>Run independent benchmark cases, compute multi-arm holdout and maintainer-bloat scorecards, append evidence-backed failure investigations and compare candidate cohorts (see <a href="../arena/">Arena</a>).</td>
 </tr>
 <tr>
 <td><code>autocode checkpoint --workspace PATH --run-dir RUN --compare CHECKPOINT</code></td>
@@ -2721,7 +2721,7 @@ they do not represent charges.</p>
 and keeps every output inside its new directory. To choose where it goes, use
 <code>autocode demo --directory /path/to/new-demo</code>; the directory must not exist.
 Remove that directory after inspection. Fake-provider evidence demonstrates the
-workflow and is separate from the <a href="https://github.com/charlieanna/autocode/blob/c9bceb52229cb3b8aadd141673cb7eb2ee48a849/RELIABILITY.md">real-model reliability results</a>.</p>
+workflow and is separate from the <a href="https://github.com/charlieanna/autocode/blob/a1d2ab0f7f9eb5e5cfe0646c0e4b7a0ecbfb8f84/RELIABILITY.md">real-model reliability results</a>.</p>
 <h2 id="common-flags">Common flags<a class="headerlink" href="#common-flags" title="Permanent link">&para;</a></h2>
 <h3 id="supplying-a-brief">Supplying a brief<a class="headerlink" href="#supplying-a-brief" title="Permanent link">&para;</a></h3>
 <table>
@@ -3365,7 +3365,7 @@ changes. Select the exact displayed choice with the normal <code>--answer</code>
 the runner applies that choice's settings and records their old/new values.
 Declining changes no timeout. These decisions preserve the approved goal and
 elapsed run budget. Legacy prose-only consent changes no runner setting; see
-<a href="https://github.com/charlieanna/autocode/blob/c9bceb52229cb3b8aadd141673cb7eb2ee48a849/docs/bugs/permission-timeout-consent.md">timeout permission payloads</a>.</p>
+<a href="https://github.com/charlieanna/autocode/blob/a1d2ab0f7f9eb5e5cfe0646c0e4b7a0ecbfb8f84/docs/bugs/permission-timeout-consent.md">timeout permission payloads</a>.</p>
 <p>An accepted parallel <code>--retry-builder</code> copies the run's saved operator tool,
 stage and milestone bounds (<code>--max-tool-seconds</code>, <code>--max-stage-seconds</code>,
 <code>--max-milestone-seconds</code>) to only those members. Save these limits separately
@@ -4099,8 +4099,13 @@ also accepts <code>-h</code> / <code>--help</code>.</p>
 </tr>
 <tr>
 <td><code>autocode arena</code></td>
-<td><code>--cohort</code>, <code>--runner</code>, <code>--option</code>, <code>--fixture</code>, <code>--i-authorize-live-model-spend</code>, <code>--approve-benchmark-plans</code>, <code>--timeout</code>, <code>--oracle-timeout</code></td>
-<td>Run/report/propose controls: cohort, runner checkout, repeated child options, fake or explicitly authorized live run, plan approval and deadlines.</td>
+<td><code>--cohort</code>, <code>--arm</code>, <code>--agent-cmd</code>, <code>--agent-model</code>, <code>--answers-file</code>, <code>--runner</code>, <code>--option</code>, <code>--fixture</code>, <code>--i-authorize-live-model-spend</code>, <code>--approve-benchmark-plans</code>, <code>--timeout</code>, <code>--oracle-timeout</code></td>
+<td>Run/report/propose controls: cohort, benchmark arm (<code>autocode</code>, <code>single</code>, <code>fresh-review</code>), single/review agent command and model, scripted answers map, runner checkout, repeated child options, fake or explicitly authorized live run, plan approval and deadlines.</td>
+</tr>
+<tr>
+<td><code>autocode arena</code></td>
+<td><code>--markdown</code>, <code>--out</code></td>
+<td>With <code>scorecard</code>, print or write the Markdown benchmark scorecard table.</td>
 </tr>
 <tr>
 <td><code>autocode arena</code></td>
@@ -4556,7 +4561,7 @@ repair calls counted separately), and the code changes against the task's base c
 including new untracked files, plus a summary of the run's always-on <a href="../execution/#activity-log">activity log</a>.
 <code>--out</code> saves <code>analysis.md</code>, the full <code>changes.diff</code> and a copy of <code>activity.jsonl</code>.</p>
 <p>To lock a Claude Code agent to it, launch the agent from a copy of
-<a href="https://github.com/charlieanna/autocode/blob/c9bceb52229cb3b8aadd141673cb7eb2ee48a849/examples/agent-operator"><code>examples/agent-operator</code></a>: its <code>.claude/settings.json</code>
+<a href="https://github.com/charlieanna/autocode/blob/a1d2ab0f7f9eb5e5cfe0646c0e4b7a0ecbfb8f84/examples/agent-operator"><code>examples/agent-operator</code></a>: its <code>.claude/settings.json</code>
 allows only <code>autocode unattended</code> and read-only tools, denies edits and other
 AutoCode or provider commands, and uses <code>dontAsk</code> so anything else is refused
 without a prompt. Its <code>CLAUDE.md</code> has the agent report stops verbatim and, after completion,
