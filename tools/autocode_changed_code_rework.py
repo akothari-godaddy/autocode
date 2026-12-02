@@ -469,23 +469,28 @@ def reconcile_classified_hold(state: RunState, workspace, *, route, prior_next_a
     ev["binding"] = copy.deepcopy(bound)
     ev["evidence_refs"] = list(allowed_hashes)
     ev["changed_code_evidence"] = copy.deepcopy(rework_row.get("assessment"))
-    ev["diagnosis"] = {
-        **{
-            key: saved_report[key]
-            for key in (
-                "failure_id",
-                "evidence_refs",
-                "diagnosis",
-                "guidance",
-                "example",
-                "recommendation",
-                "cause",
-                "user_question",
-            )
-            if key in saved_report
+    # The changed-code assessment stays inside the diagnosis the routing reads: the saved report's
+    # payload merges into it through the shared attach, never over the runner-observed context.
+    builder_failure.attach_diagnosis(
+        ev,
+        {
+            **{
+                key: saved_report[key]
+                for key in (
+                    "failure_id",
+                    "evidence_refs",
+                    "diagnosis",
+                    "guidance",
+                    "example",
+                    "recommendation",
+                    "cause",
+                    "user_question",
+                )
+                if key in saved_report
+            },
+            "failure_class": effective_class,
         },
-        "failure_class": effective_class,
-    }
+    )
     reason = str((rework_row.get("assessment") or {}).get("reason") or entry.get("reason") or "")
     if not state.get("next_action"):
         state["next_action"] = prior_next_action or reason
