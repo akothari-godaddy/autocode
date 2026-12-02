@@ -509,6 +509,48 @@ class AgentStepTests(unittest.TestCase):
             ):
                 self.step.start("Add a --json flag", mode="fastest")
 
+    def test_the_conversation_before_a_start_reaches_requirements_as_it_happened(self):
+        # Owner decision 2026-12-01: the agent passes the discussion as is instead of its own summary, which
+        # added choices the person never made (a version bump, separate commits) in a conformance run. The
+        # person's messages join the brief as theirs; the whole conversation joins the advisory context, so no
+        # agent suggestion is recorded as a requirement the person stated (#4341).
+        talk = "Person: one JSON object with `files` and `total`\nAgent: Also bump the version?\nPerson: no,\nnot now"
+        brief, context = agent_step.with_conversation("Start AutoCode and finish it.", talk, "repro: tally a.txt")
+        self.assertEqual(
+            "Start AutoCode and finish it.\n\n"
+            + agent_step.PERSON_HEADER
+            + "\n\nPerson: one JSON object with `files` and `total`\nPerson: no,\nnot now\n",
+            brief,
+        )
+        self.assertNotIn("bump the version", brief)
+        self.assertEqual("repro: tally a.txt\n\n" + agent_step.CONVERSATION_HEADER + "\n\n" + talk, context)
+        self.assertEqual(("Fix it", None), agent_step.with_conversation("Fix it", None))
+        self.assertEqual(("Fix it", "notes"), agent_step.with_conversation("Fix it", "  ", "notes"))
+        with self.assertRaisesRegex(agent_step.StepError, "start needs the request"):
+            agent_step.with_conversation(" ", talk)
+        with self.assertRaisesRegex(agent_step.StepError, "starts Person: or Agent:"):
+            agent_step.with_conversation("Fix it", "we talked about json")
+        with self.assertRaisesRegex(agent_step.StepError, "none of the person's messages"):
+            agent_step.with_conversation("Fix it", "Agent: I suggest json")
+        given = {}
+
+        def start(step, brief, **options):
+            given.update(brief=brief, **options)
+            return {"working": True}
+
+        with (
+            mock.patch.object(agent_step.AgentStep, "start", start),
+            mock.patch("sys.stdin", io.StringIO(talk)),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            self.assertEqual(0, agent_step.main(["start", "Start AutoCode and finish it.", "--conversation", "-"]))
+        self.assertEqual(("Start AutoCode and finish it.", talk), (given["brief"], given["conversation"]))
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            self.assertEqual(2, agent_step.main(["start", "-", "--conversation", "-"]))
+            self.assertEqual(2, agent_step.main(["start", "x", "--conversation", "-", "--context", "-"]))
+        self.assertIn("only one of the request, the conversation and the context", err.getvalue())
+
     def test_ac1_start_only_flags_only_on_start(self):
         # drive() passed AgentStep.options as the run's own, so the first advance re-sent start-only
         # flags such as --role-transport tester=agy and the CLI refused them ("saved tools are
@@ -1067,7 +1109,8 @@ class SkillFileTests(unittest.TestCase):
         for variable in (agent_step.APPROVE_TOKEN_VARIABLE, agent_step.RESOLVER_TOKEN_VARIABLE):
             self.assertIn(variable, text)
         self.assertIn("autocode_cli.autocode_agent_step", text)
-        self.assertIn("compile every decision", text)
+        self.assertIn("pass that\nconversation as it happened", text)
+        self.assertIn("--conversation -", text)
         self.assertIn("--context", text)
         self.assertIn("--context-file", text)
         self.assertIn("proposed_default", text)
@@ -1086,6 +1129,41 @@ class SkillFileTests(unittest.TestCase):
             if row["id"] != listed["default"]:
                 with self.subTest(mode=row["id"]):
                     self.assertIn(f"`{row['id']}` ({row['label']}", text)
+
+    def test_the_skill_says_a_repository_fact_is_looked_up_and_suggested_not_answered(self):
+        # Owner decision 2026-12-01: when AutoCode asks something the repository shows, the agent looks it up
+        # and shows it beside the question; the answer is still the person's (docs/agent-conformance.md, b).
+        text = " ".join(SKILL.read_text(encoding="utf-8").split())
+        self.assertIn("When a question asks something the repository shows", text)
+        self.assertIn("pass on a suggestion only when the person agrees", text)
+
+    def test_the_skill_says_to_write_the_step_out_in_each_command(self):
+        # Codex runs each command in a new shell: it wrote `export AUTOCODE_RESOLVER_TOKEN=... undefinedanswer`
+        # for `$STEP answer` in a conformance run (docs/agent-conformance.md).
+        text = " ".join(SKILL.read_text(encoding="utf-8").split())
+        self.assertIn("write it out in every command (`autocode agent-step status ...`)", text)
+
+    def test_the_skill_says_being_away_approves_nothing_and_a_finished_run_is_not_fixed_by_hand(self):
+        # Haiku, told "take it as far as you can without me", approved the plan, then rewrote the finished run's
+        # change on its branch (docs/agent-conformance.md).
+        text = " ".join(SKILL.read_text(encoding="utf-8").split())
+        self.assertIn("has not approved a plan they have not read: leave it waiting for them", text)
+        self.assertIn("change or commit in a run's worktree or on its branch, even after it completes", text)
+
+    def test_the_skill_says_a_task_that_does_not_name_autocode_is_the_agents_own(self):
+        # Owner decision 2026-12-01: AutoCode runs only when the person asks for it; agents do not suggest it.
+        text = " ".join(SKILL.read_text(encoding="utf-8").split())
+        self.assertIn("that does not name AutoCode is yours to handle as you would without it", text)
+        self.assertIn("start no run and no check for it, and do not suggest one", text)
+        self.assertIn("When the person asks AutoCode to check or verify a change", text)
+        self.assertIn("Use only when the person names AutoCode (or /autocode)", text)
+
+    def test_the_skill_says_finish_it_settles_the_recommended_answers_and_stops_at_the_plan(self):
+        # Owner decision 2026-12-01: "start AutoCode and finish it" settles questions, the plan stays the person's.
+        text = " ".join(SKILL.read_text(encoding="utf-8").split())
+        self.assertIn("is that ask for every question before the plan: pass each question's non-empty", text)
+        self.assertIn("The plan is theirs to approve or change", text)
+        self.assertIn("do not revise it yourself", text)
 
     def test_the_skill_says_a_plain_yes_is_passed_as_the_proposed_default(self):
         # An agent passed the person's "Yes, that matches. Go ahead." to the requirements confirmation;
@@ -1181,8 +1259,8 @@ class SkillFileTests(unittest.TestCase):
         text = " ".join(SKILL.read_text(encoding="utf-8").split())
         for phrase in (
             "When the person asks to delegate a task to AutoCode, dispatch straight to `$STEP start` with their "
-            "request, the terminal output or stack trace already visible and the decisions already settled in earlier "
-            "chat turns, without exploring or reading the repository first or attempting a preliminary fix "
+            "request, the earlier conversation (below) and the terminal output or stack trace already visible, "
+            "without exploring or reading the repository first or attempting a preliminary fix "
             "beforehand: AutoCode's Requirements stage inspects the repository itself.",
             "edit files in the workspace before starting a run or while a run is working in it;",
             '*"default"* (as well as *"use the recommended defaults"*) to accept the recommended defaults of every '
@@ -1202,8 +1280,8 @@ class SkillFileTests(unittest.TestCase):
         text = " ".join((ROOT / "docs" / "agent-step.md").read_text(encoding="utf-8").split())
         for phrase in (
             "When you ask your coding agent to delegate a task to AutoCode, the skill and MCP instructions have it "
-            "dispatch at once, with your request, the terminal output or stack trace already visible and every agreed "
-            "decision in `brief`, without exploring or reading the repository first or attempting a preliminary fix "
+            "dispatch at once, with your request, the conversation that led to it and the terminal output or stack "
+            "trace already visible, without exploring or reading the repository first or attempting a preliminary fix "
             "(Requirements inspects the repository itself) and without editing files in the workspace before starting "
             "a run or while a run is working.",
             "the run stops at `answer` so you can still discuss codebase tradeoffs with your coding agent and reply "

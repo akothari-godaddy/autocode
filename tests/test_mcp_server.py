@@ -227,10 +227,18 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(("autocode", ["mcp", "--workspace", "."]), (server["command"], server["args"]))
         self.assertEqual("autocode_mcp", subcommands.SUBCOMMANDS[server["args"][0]])
         self.assertIn(json.dumps(server["args"]), (ROOT / "docs" / "agent-step.md").read_text(encoding="utf-8"))
-        self.assertIn("compile every decision", mcp.INSTRUCTIONS)
-        self.assertIn("context", mcp.INSTRUCTIONS)
+        self.assertIn("pass that conversation as it happened", mcp.INSTRUCTIONS)
         self.assertIn("proposed_default", mcp.INSTRUCTIONS)
-        self.assertIn("earlier chat turns", mcp.TOOLS[0]["inputSchema"]["properties"]["brief"]["description"])
+        self.assertIn("When a question asks something the repository shows", mcp.INSTRUCTIONS)
+        self.assertIn("pass it on only when the person agrees", mcp.INSTRUCTIONS)
+        self.assertIn("Not a summary", mcp.TOOLS[0]["inputSchema"]["properties"]["conversation"]["description"])
+        # Haiku approved a plan for a person who said they were away (docs/agent-conformance.md).
+        self.assertIn("has not approved a plan they have not read", mcp.INSTRUCTIONS)
+        self.assertIn("Do not change or commit in the run's worktree", mcp.INSTRUCTIONS)
+        self.assertIn("is that ask for every question before the plan", mcp.INSTRUCTIONS)
+        self.assertIn("do not revise it yourself", mcp.INSTRUCTIONS)
+        self.assertIn("Start a run, or a check, only when the person asks for AutoCode", mcp.INSTRUCTIONS)
+        self.assertIn("do not suggest AutoCode for it", mcp.INSTRUCTIONS)
         self.assertIn("investigation context", mcp.TOOLS[0]["inputSchema"]["properties"]["context"]["description"])
 
     def test_a_waiting_call_sends_progress_only_to_a_client_that_asked_for_it(self):
@@ -319,7 +327,7 @@ class ProtocolTests(unittest.TestCase):
             "While needs.kind is answer or approve_plan",
             "read the repository and discuss freely",
             "never choose for them",
-            "Start a run only when the person asks for AutoCode",
+            "Start a run, or a check, only when the person asks for AutoCode",
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, mcp.INSTRUCTIONS)
@@ -327,8 +335,8 @@ class ProtocolTests(unittest.TestCase):
     def test_the_instructions_say_what_a_start_carries_and_whose_reply_default_is(self):
         for phrase in (
             "When the person asks to delegate a task to AutoCode, dispatch straight to autocode_start with their "
-            "request, the terminal output or stack trace already visible and the decisions settled in earlier chat "
-            "turns, without exploring or reading the repository first or attempting a preliminary fix beforehand: "
+            "request, the earlier conversation and the terminal output or stack trace already visible, without "
+            "exploring or reading the repository first or attempting a preliminary fix beforehand: "
             "Requirements inspects the repository itself.",
             "Never edit files in the workspace before starting a run or while a run is working in it.",
             'Tell the person they can reply "default" (as well as "use the recommended defaults" or their own words) '

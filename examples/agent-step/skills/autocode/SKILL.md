@@ -1,6 +1,6 @@
 ---
 name: autocode
-description: Hand a coding task, or a change you already made, to AutoCode in this repository and report what it needs and what it verified. Use when the person asks to run something with AutoCode, to have AutoCode plan and build a change, or to verify a change with AutoCode's independent review. AutoCode plans, builds and checks; the person approves its plan and answers its questions.
+description: Hand a coding task, or a change already made, to AutoCode in this repository and report what it needs and what it verified. Use only when the person names AutoCode (or /autocode) to plan and build a change, answer a question about the code, or verify a change with its independent review; never for a task that does not name it, and do not suggest it. AutoCode plans, builds and checks; the person approves its plan and answers its questions.
 ---
 
 # AutoCode
@@ -16,6 +16,11 @@ Every step is one command:
 ```sh
 STEP="autocode agent-step"
 ```
+
+`$STEP` below is shorthand. Each of your commands may run in a new shell, where a
+variable set before is gone, so write it out in every command
+(`autocode agent-step status ...`), and put a token variable on the same line as
+its command (`AUTOCODE_RESOLVER_TOKEN=TOKEN autocode agent-step answer ...`).
 
 If `autocode` is not found, tell the person to install it once
 (`pipx install autocode-supervisor`, then `autocode setup`) and stop. If
@@ -39,25 +44,29 @@ the workspace has an earlier run, a step without it is refused.
 
 ## Start
 
-Start only when the person asked for AutoCode: it uses their model account.
+Start only when the person asked for AutoCode: a run takes minutes and uses their
+model account, so whether to use it is theirs to decide. A bug report, a request for
+a change or *"check this before I merge"* that does not name AutoCode is yours to
+handle as you would without it: start no run and no check for it, and do not
+suggest one.
 Add no flags: AutoCode uses the account and models the person chose in
 `autocode setup`. Add engine or model flags after `--` only when the person
 names them (for example `-- --engine codex`).
 
 When the person asks to delegate a task to AutoCode, dispatch straight to
-`$STEP start` with their request, the terminal output or stack trace already
-visible and the decisions already settled in earlier chat turns, without
+`$STEP start` with their request, the earlier conversation (below) and the
+terminal output or stack trace already visible, without
 exploring or reading the repository first or attempting a preliminary fix
 beforehand: AutoCode's Requirements stage inspects the repository itself.
 
 When the person states the task directly, pass their request in their own words.
-When earlier turns in your conversation already discussed the task and settled
-requirements, edge cases, constraints or exclusions, compile every decision,
-constraint, example and out-of-scope boundary the person stated or confirmed
-into the `start` brief—preserving their exact technical names and literals and
-inventing no choice they did not make—rather than passing only their final short
-trigger (such as *"run this with AutoCode"*). Anything stated in the brief is
-recorded as specified in source so Requirements does not ask it again.
+When earlier turns of your conversation discussed the task, also pass that
+conversation as it happened: every message about the task from the first one on,
+in order, each starting `Person:` or `Agent:` on its own line, the person's words
+exactly as they wrote them and yours in short. The message that asked
+for AutoCode is the request; the messages before it are the conversation. Do not summarize it or decide what it settled: Requirements
+reads it, takes what the person decided and asks them about the rest, so the
+request can stay their last ask (such as *"start AutoCode and finish it"*).
 
 When earlier turns in your conversation also investigated a bug, ran
 reproductions, inspected stack traces or analyzed code before the person asked
@@ -71,8 +80,11 @@ gives Requirements and the Planner your investigation notes without recording
 unconfirmed hypotheses or implementation choices as user-stated requirements.
 
 ```sh
-$STEP start "THE PERSON'S REQUEST AND AGREED DECISIONS"
-$STEP start "THE PERSON'S REQUEST AND AGREED DECISIONS" --context "OBSERVED REPRO, STACK TRACE, FILE:LINE NOTES AND HYPOTHESES"
+$STEP start "THE PERSON'S REQUEST" --conversation - <<'CONVERSATION'
+Person: ...
+Agent: ...
+CONVERSATION
+$STEP start "THE PERSON'S REQUEST" --context "OBSERVED REPRO, STACK TRACE, FILE:LINE NOTES AND HYPOTHESES"
 ```
 
 The run starts in the person's default run mode (`auto`: AutoCode picks the fast
@@ -143,8 +155,12 @@ Then, by `needs.kind`:
   answer in their own words, ask you about the codebase tradeoffs first, or reply
   *"default"* (as well as *"use the recommended defaults"*) to accept the
   recommended defaults of every question that carries a non-empty `proposed_default`.
-  Do not choose for them: *"default"* is their reply, never one you give when they
-  say nothing. Pass on the person's answer to one question, with
+  When a question asks something the repository shows (which command runs the
+  tests, where a setting lives, which version is current), look it up first and
+  show what you found beside the question, with the file it came from, as a
+  suggested answer. Do not choose for them, even then: pass on a suggestion only
+  when the person agrees, and *"default"* is their reply, never one you give when
+  they say nothing. Pass on the person's answer to one question, with
   `needs.resolver_token` from the summary they saw:
 
   ```sh
@@ -161,13 +177,22 @@ Then, by `needs.kind`:
   guessing. The questions left come back under a new token; show them the
   same way.
 
+  Asking you to finish the task (*"start AutoCode and finish it"*, *"take it as
+  far as you can"*) is that ask for every question before the plan: pass each
+  question's non-empty `proposed_default`, follow the run to its plan, and tell
+  the person which answers you took. A question with an empty `proposed_default`
+  is still theirs to answer. The plan is theirs to approve or change (`approve_plan`
+  below): show it, say what it seems to leave out, and do not revise it yourself.
+
   When the person takes the recommended answer, or only confirms ("yes", "that's
   right") a question that asks them to confirm what AutoCode understood, pass the
   question's `proposed_default` exactly (for that confirmation it is `plan`). Any
   other words are read as a change: AutoCode works on them again and asks once more.
 - `approve_plan`: show the person `plan` as it is (it is already written for
   them), then ask: approve it, or say what to change. Approve only when the
-  person says to approve this plan, with `needs.token` from the summary they read:
+  person says to approve this plan, with `needs.token` from the summary they read.
+  A person who is away, or who asked you to take it as far as you can or to
+  finish it, has not approved a plan they have not read: leave it waiting for them.
 
   ```sh
   AUTOCODE_APPROVE_GOAL_TOKEN=TOKEN $STEP approve -
@@ -237,7 +262,7 @@ $STEP follow-up "THEIR NEXT REQUEST"
 
 ## Verify a change you made
 
-When the person asks to check or verify a change already made (yours or theirs,
+When the person asks AutoCode to check or verify a change already made (yours or theirs,
 uncommitted or on a branch), run a check. It is not a run: no plan, no approval,
 and it changes no file. It runs the project's tests on `HEAD` and on the change,
 then has another vendor's model review the diff. Name your own tool with
@@ -272,5 +297,7 @@ needs the person's approval like any other.
   on your own judgment, or pick an option or a run mode for the person;
 - edit files in the workspace before starting a run or while a run is working
   in it;
+- change or commit in a run's worktree or on its branch, even after it completes:
+  report what you find, and a fix is a follow-up or a new task the person asks for;
 - run `autocode` commands that make the person's decisions (`--approve-goal`,
   `--answer`, `--resume-paused`, ...) unless the person asked you to run that exact command.

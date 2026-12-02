@@ -51,36 +51,49 @@ PARSE_ERROR, INVALID_REQUEST, METHOD_NOT_FOUND, INVALID_PARAMS, INTERNAL_ERROR =
 
 INSTRUCTIONS = (
     "AutoCode plans, builds and independently checks a coding task in this workspace and records evidence. "
-    "When earlier chat turns already settled requirements, edge cases, constraints or exclusions with the person, "
-    "compile every decision and literal constraint they stated or confirmed into autocode_start's brief (never "
-    "inventing choices they did not make) instead of passing only their short trigger phrase, so Requirements does "
-    "not re-ask them. When earlier chat turns also investigated a bug, ran reproductions, read stack traces or "
-    "analyzed code before calling AutoCode, pass those observed symptoms, reproduction commands/outputs, file:line "
-    "notes and root-cause hypotheses in context (kept separate from brief so unconfirmed hypotheses are not recorded "
-    "as requirements the person stated). Start a run only when the person asks for AutoCode; pass workflow or mode "
-    "only when the person named one. When the person asks to delegate a task to AutoCode, dispatch straight to "
-    "autocode_start with their request, the terminal output or stack trace already visible and the decisions "
-    "settled in earlier chat turns, without exploring or reading the repository first or attempting a "
-    "preliminary fix beforehand: Requirements inspects the repository itself. Never edit files in the workspace "
-    "before starting a run or while a run is working in it. "
+    "When earlier chat turns discussed the task, pass that conversation as it happened in autocode_start's "
+    "conversation: every message about the task from the first one on, in order on its own lines, starting Person: "
+    "or Agent:, the person's words exactly as they wrote them. Do not summarize it or decide what it settled: "
+    "Requirements reads it, takes what the person decided and asks them about the rest. The brief is the person's "
+    "request in their own words. When earlier chat turns also investigated a bug, ran reproductions, read stack "
+    "traces or analyzed code before calling AutoCode, pass those observed symptoms, reproduction commands/outputs, "
+    "file:line notes and root-cause hypotheses in context (kept separate from brief so unconfirmed hypotheses are "
+    "not recorded as requirements the person stated). Start a run, or a check, only when the person asks for "
+    "AutoCode: a bug report, a request for a change or 'check this before I merge' that does not name AutoCode is "
+    "yours to handle without it, and do not suggest AutoCode for it. Pass workflow or mode only when the person "
+    "named one. When the person asks to delegate a task to AutoCode, dispatch straight to autocode_start with their "
+    "request, the earlier conversation and the terminal output or stack trace already visible, without exploring or "
+    "reading the repository first or attempting a preliminary fix beforehand: Requirements inspects the repository "
+    "itself. Never edit files in the workspace before starting a run or while a run is working in it. "
     "Every tool returns the run's status. At each stop, tell the person in plain words what AutoCode needs "
     "(pause_category_label, explanation). While needs.kind is answer or approve_plan, if the person asks about "
     "the codebase or discusses tradeoffs before deciding, read the repository and discuss freely in chat without "
     "calling autocode_respond until they decide. While needs.kind is answer, show each question in needs.questions "
     "with its options, marking proposed_default as recommended, and pass on the person's answer; never choose for "
-    'them. Tell the person they can reply "default" (as well as "use the recommended defaults" or their own '
+    "them. When a question asks something the repository shows (which command runs the tests, where a setting "
+    "lives, which version is current), look it up first and show what you found beside the question, with the file "
+    "it came from, as a suggested answer; pass it on only when the person agrees. "
+    'Tell the person they can reply "default" (as well as "use the recommended defaults" or their own '
     "words) to accept the recommended defaults of every question that carries a non-empty proposed_default: "
     '"default" is their reply, never one you give when they say nothing. When the person replies "default" or '
     "explicitly asks to use the recommended defaults, pass each question's non-empty proposed_default in one "
     "answers call under needs.resolver_token from the view they saw (and ask them for any question whose "
-    "proposed_default is empty). When the person "
+    "proposed_default is empty). Asking you to "
+    "finish the task (start AutoCode and finish it, take it as far as you can) is that ask for every question "
+    "before the plan: pass each non-empty proposed_default, follow the run to its plan, and tell the person which "
+    "answers you took; the plan stays theirs to approve or change: show it, say what it seems to leave out, and do "
+    "not revise it yourself. When the person "
     'takes the recommendation, or only confirms ("yes") a question asking them to confirm what AutoCode '
     "understood, pass proposed_default exactly as their answer: other words are read as a change, and the question "
     "is asked again. While needs.kind is approve_plan, show the person the plan, and approve it or pass on their "
-    "changes (revise_plan) only with their own decision. Pass the token from the view they saw. While needs.kind is "
+    "changes (revise_plan) only with their own decision: a person who is away, or who asked you to take it as far "
+    "as you can or to finish it, has not approved a plan they have not read, so leave it waiting for them. Pass the "
+    "token from the view they saw. While needs.kind is "
     "continue, nothing is needed from anyone: respond continue. Any other stop is the person's: explain it and "
     "give them next_command to run themselves. Pause, stop or resume a run only when the person asks. "
     "worktree says where the run changes files (its own branch, by default); autocode_changes shows the diff. "
+    "Do not change or commit in the run's worktree or on its branch, even after it completes: report what you "
+    "find, and a fix is a follow-up or a new task the person asks for. "
     "When a finished run offers pull_request, open it with action open_pr only when the person asks. "
     "When a finished run's workflow is discuss (a question answered, nothing changed), give the person the "
     "Answer in autocode_evidence in full, with the files it cites and what it could not settle. "
@@ -89,7 +102,8 @@ INSTRUCTIONS = (
     "true, nothing is needed yet; call autocode_status with wait_seconds below your tool time limit (for example "
     "50) until working is false, then act on that stop. autocode_runs lists the runs of every project on this "
     "machine and reads only; to act on a run of another project, pass that project's folder as workspace. "
-    "When the person asks to check or verify a change already made (yours or theirs), call autocode_verify: it "
+    "When the person asks AutoCode to check or verify a change already made (yours or theirs), call "
+    "autocode_verify: it "
     "is not a run and needs no plan; pass producer as your own tool when you wrote the change. It works in the "
     "background like a run: while working is true, call autocode_verify with its check and wait_seconds. Then "
     "tell the person the defects (report.regressions, report.failing_changed_tests, the review's findings) and "
@@ -122,9 +136,13 @@ TOOLS: tuple[dict[str, Any], ...] = (
             "properties": {
                 "brief": {
                     "type": "string",
-                    "description": "The person's request, in their words, including all requirements, edge cases, "
-                    "constraints and exclusions already settled with them in earlier chat turns (never inventing "
-                    "unconfirmed choices or mixing in your own code hypotheses).",
+                    "description": "The person's request, in their own words.",
+                },
+                "conversation": {
+                    "type": "string",
+                    "description": "The earlier chat turns that discussed the task, as they happened: each message "
+                    "in order, starting Person: or Agent:, the person's words exactly as written. Not a summary: "
+                    "Requirements reads it and settles what the person decided.",
                 },
                 "context": {
                     "type": "string",
@@ -303,6 +321,7 @@ def _start(step: agent_step.AgentStep, arguments: dict) -> dict:
         mode=_text(arguments, "mode"),
         context=_text(arguments, "context"),
         wait=_seconds(arguments),
+        conversation=_text(arguments, "conversation"),
     )
 
 

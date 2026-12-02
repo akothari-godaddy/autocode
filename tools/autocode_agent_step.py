@@ -118,6 +118,22 @@ MAX_CONTEXT_CHARS = 32_000
 REVIEW_ONLY_FLAG = "--review-only"
 # How long each read-only list a new run starts from (`modes list`, `worktrees list`) may take.
 LIST_TIMEOUT_SECONDS = 60
+# What a start's brief says before the conversation that led to it (owner decision 2026-12-01): the agent passes the
+# conversation as it happened and Requirements reads it, since the agent the person talks with may not tell
+# what the person decided from what it suggested.
+# A conversation before a start (owner decision 2026-12-01: it reaches Requirements as it happened) is split by
+# who said what. The person's messages join the brief, as theirs; the whole conversation, the agent's replies
+# with them, goes to the advisory context (autocode_agent_context), so no agent suggestion is recorded as a
+# requirement the person stated, and Requirements still sees what the person agreed to.
+PERSON_HEADER = (
+    "The person's earlier messages about this task, in order, as they wrote them. Where they agree to something "
+    "the agent said, the whole conversation is in outer_agent_context."
+)
+CONVERSATION_HEADER = (
+    "The conversation that led to this request, as it happened. The person's messages are theirs; what the agent "
+    "said is a suggestion, not a decision, unless the person agreed to it."
+)
+SPEAKERS = ("Person:", "Agent:")
 # The longest wait one call takes; an agent asks for less than its own tool time limit.
 MAX_WAIT_SECONDS = 3600
 # The argument that runs this module as a launch's background process (autocode_agent_background).
@@ -159,6 +175,7 @@ class AgentStep:
         mode: str | None = None,
         context: str | None = None,
         wait: float = 0,
+        conversation: str | None = None,
     ) -> dict:
         """Start a run on ``brief``; it works in the background until it needs a person or completes.
 
@@ -166,8 +183,7 @@ class AgentStep:
         the person chose (default: the core's default mode) and of the default place to work, from the
         core's own lists (``modes list --json``, ``worktrees list --json``), passed unchanged.
         """
-        if not isinstance(brief, str) or not brief.strip():
-            raise StepError("start needs the request: what to build, fix, review, design or discuss")
+        brief, context = with_conversation(brief, conversation, context)
         if workflow is not None and workflow not in WORKFLOWS:
             raise StepError(f"workflow must be one of {', '.join(WORKFLOWS)}, not {workflow!r}")
         if mode is not None and not isinstance(mode, str):
@@ -601,6 +617,34 @@ class AgentStep:
         return summary
 
 
+def with_conversation(brief: Any, conversation: Any = None, context: Any = None) -> tuple[str, Any]:
+    """The brief and the context a run starts on. Without a conversation, both as given. With one (each message
+    starting ``Person:`` or ``Agent:`` on its own line), the person's messages join the brief under
+    ``PERSON_HEADER`` and the whole conversation joins the context under ``CONVERSATION_HEADER``."""
+    if not isinstance(brief, str) or not brief.strip():
+        raise StepError("start needs the request: what to build, fix, review, design or discuss")
+    if conversation is None or (isinstance(conversation, str) and not conversation.strip()):
+        return brief, context
+    if not isinstance(conversation, str):
+        raise StepError("conversation must be the conversation's text, each message as it was written")
+    messages: list[list[str]] = []
+    for line in conversation.strip().splitlines():
+        speaker = next((name for name in SPEAKERS if line.lstrip().startswith(name)), None)
+        if speaker is not None:
+            messages.append([speaker, line.lstrip()[len(speaker) :].strip()])
+        elif messages:
+            messages[-1][1] += "\n" + line
+        else:
+            raise StepError("each message of the conversation starts Person: or Agent: on its own line")
+    person = [text.strip() for speaker, text in messages if speaker == "Person:" and text.strip()]
+    if not person:
+        raise StepError("the conversation has none of the person's messages (lines starting Person:)")
+    said = "\n".join(f"Person: {text}" for text in person)
+    whole = f"{CONVERSATION_HEADER}\n\n{conversation.strip()}"
+    joined = f"{context.rstrip()}\n\n{whole}" if isinstance(context, str) and context.strip() else whole
+    return f"{brief.rstrip()}\n\n{PERSON_HEADER}\n\n{said}\n", joined
+
+
 def _answers(question_id, text, answers) -> dict[str, str]:
     """The person's answers, by question id: ``question_id`` with ``text``, and each of ``answers``; {} if malformed."""
     given: dict[str, str] = {}
@@ -821,6 +865,11 @@ def parser() -> argparse.ArgumentParser:
         "--workflow", choices=WORKFLOWS, help="name the kind of job instead of having Requirements name it"
     )
     start.add_argument(
+        "--conversation",
+        metavar="FILE",
+        help="the conversation that led to the request, each message as written; '-' reads it from standard input",
+    )
+    start.add_argument(
         "--mode",
         metavar="ID",
         help="the run mode the person chose, by its `autocode modes list` id (default: its default)",
@@ -884,7 +933,9 @@ def parser() -> argparse.ArgumentParser:
     return command
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, *, step_type: Callable[..., AgentStep] = AgentStep) -> int:
+    """Run one step's command line. ``step_type`` makes the step; the agent conformance check
+    (agent_conformance_fake) passes a scripted one, so an agent is checked against this very command line."""
     argv = list(sys.argv[1:] if argv is None else argv)
     if len(argv) == 2 and argv[0] == DRIVE_FLAG:
         return drive(Path(argv[1]))
@@ -897,13 +948,35 @@ def main(argv: list[str] | None = None) -> int:
         print("autocode-agent-step: engine options follow -- only on start", file=sys.stderr)
         return 2
     run_dir = Path(arguments.run_dir) if arguments.run_dir else None
-    step = AgentStep(Path(arguments.workspace), tuple(options), run_dir=run_dir)
+    step = step_type(Path(arguments.workspace), tuple(options), run_dir=run_dir)
     try:
         if arguments.step == "start":
+            readers = [arguments.brief, arguments.conversation, arguments.context]
+            if readers.count("-") > 1:
+                print(
+                    "autocode-agent-step: only one of the request, the conversation and the context can read "
+                    "standard input",
+                    file=sys.stderr,
+                )
+                return 2
             context = _read_context(arguments.context, arguments.context_file, brief_stdin=arguments.brief == "-")
             brief = sys.stdin.read() if arguments.brief == "-" else arguments.brief
+            conversation = arguments.conversation
+            if conversation is not None:
+                try:
+                    conversation = (
+                        sys.stdin.read() if conversation == "-" else Path(conversation).read_text(encoding="utf-8")
+                    )
+                except OSError as error:
+                    print(f"autocode-agent-step: could not read the conversation: {error}", file=sys.stderr)
+                    return 2
             result = step.start(
-                brief, workflow=arguments.workflow, mode=arguments.mode, context=context, wait=arguments.wait
+                brief,
+                workflow=arguments.workflow,
+                mode=arguments.mode,
+                context=context,
+                wait=arguments.wait,
+                conversation=conversation,
             )
         elif arguments.step == "status":
             result = step.status(full=arguments.full, wait=arguments.wait)

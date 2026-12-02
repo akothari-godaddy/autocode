@@ -10,7 +10,7 @@ integrations do this, with the same operations:
 
 | Operation | Claude Code plugin (`autocode agent-step`) | MCP server (`autocode mcp`) |
 | --- | --- | --- |
-| Start a run; it works until it needs you or completes | `start "REQUEST" [--context TEXT \| --context-file PATH] [--workflow KIND] [--mode ID] [-- FLAGS]` | `autocode_start` |
+| Start a run; it works until it needs you or completes | `start "REQUEST" [--conversation FILE] [--context TEXT \| --context-file PATH] [--workflow KIND] [--mode ID] [-- FLAGS]` | `autocode_start` |
 | Where the run stands (reads only), waiting up to a limit for its next stop | `status [--full] [--wait SECONDS]` | `autocode_status` |
 | Pass on your decision, or continue | `answer`, `approve`, `revise`, `continue`, `follow-up` | `autocode_respond` |
 | Pause a working run, or resume one you paused | `pause [--now]`, `resume` | `autocode_respond` (`pause`, `stop_now`, `resume`) |
@@ -53,6 +53,9 @@ environment variable a `-` reads it from; both are null while the run works or n
   question that confirms what Requirements understood, the agent passes the question's
   `proposed_default` (`plan` for that confirmation): any other words are read as a change,
   so Requirements runs again and asks once more.
+  When a question asks something the repository shows (the test command, where a setting lives), the
+  agent looks it up and shows what it found beside the question as a suggestion; the answer is still yours
+  (owner decision 2026-12-01). [Agent conformance](agent-conformance.md) checks that agents do these things.
 - **Continue** works only when `needs.kind` is `continue`: the run needs nothing
   from anyone.
 - **Pause** (`pause`, or `stop_now` to end the running step at once) works only
@@ -83,8 +86,8 @@ MCP `mode`, an id from `autocode modes list`: `auto`, the default, where AutoCod
 the lane from the first plan; `full`, the Slow lane; `fast`, the Fast lane; `plan`, Plan
 only; `review`, Review only), and of the default place a new chat in the folder works (`autocode worktrees list`): in a Git checkout,
 a worktree and branch of its own. When you ask your coding agent to delegate a task to AutoCode, the skill and MCP
-instructions have it dispatch at once, with your request, the terminal output or stack trace already visible and
-every agreed decision in `brief`, without exploring or reading the repository first or attempting a preliminary
+instructions have it dispatch at once, with your request, the conversation that led to it and the terminal output
+or stack trace already visible, without exploring or reading the repository first or attempting a preliminary
 fix (Requirements inspects the repository itself) and without editing files in the workspace before starting a run
 or while a run is working. Requirements checks your request against the repository:
 when open questions, unconfirmed assumptions, approach alternatives or cross-repository
@@ -94,9 +97,18 @@ questions that carry a `proposed_default`: a reply of *"default"* is expanded in
 `proposed_default` in one call, and the agent asks you for any question whose `proposed_default` is empty);
 when nothing is left open, it moves straight
 into its own worktree, prepares the plan and stops at `approve_plan`, keeping spec-first
-protected acceptance tests. If you already hashed out requirements and constraints in chat
-before starting AutoCode, the skill and MCP instructions tell the agent to pack every
-agreed decision and literal constraint into `brief` so Requirements does not re-ask them.
+protected acceptance tests. If you already discussed the task in chat before starting AutoCode,
+the agent passes that conversation as it happened (`start --conversation`, MCP
+`conversation`): your messages word for word and its own replies in short, not a summary.
+Your messages join the request, as yours; the whole conversation, the agent's replies with
+them, joins the advisory context (`--context`, below), so no suggestion of the agent's is
+recorded as something you asked for. Requirements reads both, takes what you decided,
+counts the agent's suggestions only where you agreed to them, and asks you about what is left open (owner decision 2026-12-01: the
+agent you talk with may not tell your decisions from its own suggestions). Saying
+*"start AutoCode and finish it"* (or *"take it as far as you can"*) settles AutoCode's
+questions with their recommended answers, which the agent names for you, and stops at
+the plan: the plan, and any question without a recommended answer, stay yours (owner
+decision 2026-12-01).
 A review (`--workflow review` or the `review` mode) runs in the Review only mode and
 works in the folder itself (the core keeps a Review only run there): it judges the
 folder as it is, uncommitted changes included, and writes only its findings.
@@ -184,7 +196,11 @@ The plugin adds the AutoCode skill
 ([`examples/agent-step/skills/autocode`](../examples/agent-step/skills/autocode/SKILL.md)).
 Ask for AutoCode in your own words in a Git repository, for example *"Use AutoCode to
 add a --json flag to the report command"*; Claude starts the run, shows you its
-questions and plan, and passes on only your answers and approval. Without the plugin,
+questions and plan, and passes on only your answers and approval. The agent uses AutoCode
+only when you name it, for a run or for a check: a bug report, a request for a change or
+*"check this before I merge"* that does not name AutoCode is the agent's own to handle, and
+it does not suggest AutoCode for it (owner decision 2026-12-01: a run takes minutes and
+uses your model account, so whether to use it is yours). Without the plugin,
 copy that directory to `.claude/skills/autocode` in a project or `~/.claude/skills/autocode`.
 
 The skill runs `autocode agent-step`, so it needs only `autocode` on `PATH`. It adds no

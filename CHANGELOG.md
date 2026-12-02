@@ -11,6 +11,10 @@ PR template asks for an entry here; a change without one is incomplete.
 
 ### Added
 
+- **Agent conformance check.** `tools/agent_conformance.py` runs Claude Code, Codex or Cursor headless
+  against a scripted AutoCode (the real agent-step command line and MCP server, answering at once) and
+  checks that the agent stops for the person's questions and plan, looks up repository facts, starts
+  promptly and waits while a run works ([Agent conformance](docs/agent-conformance.md)).
 - **`autocode setup` offers to add AutoCode to Claude Code, Codex and Cursor (#4299).** In a terminal it lists
   the coding agents it finds and asks once before adding AutoCode's skill (`~/.claude/skills/autocode`,
   `~/.agents/skills/autocode`) and MCP server (`claude mcp add --scope user`, `codex mcp add`,
@@ -24,6 +28,19 @@ PR template asks for an entry here; a change without one is incomplete.
   that never ran ([What the checks caught](docs/cost-reporting.md#what-the-checks-caught)).
 
 ### Changed
+
+- **Questions the repository answers.** The skill and the MCP instructions tell the agent to look up a fact
+  the repository shows (such as the test command), show it beside AutoCode's question and pass it on only
+  when you agree.
+
+- **The discussion before you hand a task to AutoCode reaches Requirements as it happened.** `agent-step start
+  --conversation FILE` and the MCP `conversation` field carry your messages about the task word for word, so
+  "start AutoCode and finish it" after a long chat loses nothing to the agent's summary; Requirements takes
+  what you decided and asks about the rest. This replaces the agent compiling the decisions into the brief.
+  Asking the agent to finish settles AutoCode's questions with their recommended answers (it tells you which)
+  and stops at the plan: being away, or asking to finish, approves no plan you have not read. The agent also
+  does not change a run's worktree or branch by hand. It uses AutoCode, for a run or a check, only when you
+  name it, and does not suggest it for a task you did not hand to it.
 
 - **A question asked through a coding agent now comes back with its answer.** When you ask AutoCode a
   question through `autocode agent-step` or `autocode mcp` ("why does this test fail? don't change
