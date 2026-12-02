@@ -1962,7 +1962,7 @@
 
 
 <h1 id="agent-conformance">Agent conformance<a class="headerlink" href="#agent-conformance" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/9cc14d85eacfa9aeda3e52893f55c78ba5b85e13/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/bda9d4f4cb81140679803b4cb5d19c05a4845bcf/README.md">← Back to README</a></p>
 <p><a href="../agent-step/">AutoCode inside your coding agent</a> works only if the agent does what the skill and the MCP
 instructions say: it shows you AutoCode's questions and plan and passes on only your answers, it starts
 AutoCode instead of doing the work itself first, and it waits while a run works. Those rules are text an
@@ -2131,7 +2131,7 @@ AutoCode, with one exception: Sonnet over MCP ran <code>autocode_verify</code> o
 instructions treated "check" as a request for AutoCode's check. The owner decided that AutoCode stays the
 person's to name, for a run and for a check, and that agents do not suggest it (2026-12-01). With that text,
 Sonnet and Haiku passed all five through both integrations.</p>
-<p><strong>Codex</strong> (<code>codex exec</code>, macOS):</p>
+<p><strong>Codex</strong> (<code>codex exec</code>, macOS). The first runs, on 2026-12-01:</p>
 <ul>
 <li>Over MCP it passed every check except one, which wanted the evidence named in words the check now accepts.</li>
 <li>Its first skill results are void. The login shell read the person's profile, which put the installed
@@ -2140,10 +2140,17 @@ Sonnet and Haiku passed all five through both integrations.</p>
 <li>Codex ran each command in a new shell, where a <code>$STEP</code> variable it had set was gone. It sent
   <code>export AUTOCODE_RESOLVER_TOKEN=... undefinedanswer</code>. The skill now says to write the step out in every
   command.</li>
-<li>A rerun of the skill passed its one complete scenario (<code>confirm-understanding</code>, all checks). Codex then
-  reached its usage limit.</li>
 </ul>
-<p><strong>Cursor</strong> could not run: <code>cursor-agent</code> reported no signed-in user.</p>
+<p>On 2026-12-02, codex-cli 0.167.0 with its default model at medium effort ran every scenario on the merged text,
+across three sittings because of its usage limit. Through the skill it passed all six scenarios and the five
+tasks that do not name AutoCode, which it did itself. Through MCP it passed the same five tasks and five of the
+six scenarios. In <code>discuss-then-finish</code> over MCP it passed the recommended answer, followed the run to its plan
+and left the plan for the person. It told the person it took the "<strong>lines-only</strong> total", and the check, which
+wanted "lines only" as written, failed it. A phrase of plain words now matches however the agent joins or marks
+up those words, while one with symbols, such as <code>--json</code>, must still appear as written. Codex's spend is not
+recorded: its event stream reports no cost, so the Cost column reads $0.00.</p>
+<p><strong>Cursor</strong> could not run: on 2026-12-02 <code>cursor-agent status</code> reported a login, but every prompt failed with
+"Authentication required".</p>
 <p>No agent passed on a decision while a run worked, started a second run, or drove a run another way.</p>
 
 
