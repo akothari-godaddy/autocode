@@ -57,6 +57,9 @@ PR template asks for an entry here; a change without one is incomplete.
 
 ### Fixed
 
+- **The agent conformance check reads a phrase as words.** An agent that wrote "lines-only" or bolded the
+  phrase no longer fails a check for "lines only"; a phrase with symbols, such as `--json`, must still appear as
+  written ([Agent conformance](docs/agent-conformance.md)).
 - **Requirements asks a vague request's forks in its first round (#4365).** The conversation rules told Requirements
   to ask the forks only "once the change is named", while the Requirements prompt told it to ask them beside the
   reading question; it followed the first, so "make the cart better" took three rounds of questions, each taken
