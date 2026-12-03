@@ -96,6 +96,19 @@ PR template asks for an entry here; a change without one is incomplete.
 
 ### Fixed
 
+- **Reconnecting to a durable run no longer stops its controller from starting (#4467).** A person who listed
+  a run's launches (`worker launches`) or repeated a launch whose reply was lost, while the dispatched controller
+  started, had that command read as a second runner: the controller refused with "Existing run process ... is
+  active" and the launch never bound. Subcommands that only read, list or dispatch runs are now read as viewers,
+  as the chat and agent clients already were; `worker execute`, which becomes the controller, is still a runner.
+- **A refused durable launch says why and leaves no receipt (#4380).** On a host whose user service manager
+  can't be reached, `autocode worker launch` and the client now name the reason and say the ordinary owned mode
+  still works, instead of only "Durable execution is unavailable". A refused request (no service manager, a stale
+  checkpoint, a destination that isn't fresh, a legacy run) no longer leaves a receipt that `worker launches`
+  listed as "do not replay", and a receipt that was received but never dispatched now says the current offer may
+  be submitted again. Repeating a request that was already dispatched still returns that launch, even while the
+  capability is refused. SSH disconnect, lost reply, two-session, worker-loss and unsupported-host cases now run
+  on the real-host CI job ([qualification](docs/bugs/2026-12-02-remote-cli-ssh-qualification.md)).
 - **A progressive run's first Builder starts after its own acceptance tests (#4434).** A spec-first plan saves
   its acceptance tests after the task is assigned, and that change refused the first Builder launch, so every
   progressive run paused `PAUSED_PROGRESSIVE_AUTHORITY` for the person. The launch now excuses exactly the
