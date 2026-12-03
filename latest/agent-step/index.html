@@ -2018,7 +2018,7 @@
 
 
 <h1 id="autocode-inside-your-coding-agent">AutoCode inside your coding agent<a class="headerlink" href="#autocode-inside-your-coding-agent" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/fcf84fcae603cd07eee6f61d74d4b8c4ea2c5a26/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/298fb07cf0b3ca0ce8cf36de85f7fa6dcd524fd1/README.md">← Back to README</a></p>
 <p>Most people already work in Claude Code, Codex or Cursor. AutoCode can run as one
 step inside that agent instead of replacing it: the agent starts an AutoCode run
 in the repository, tells you where it stands at each stop, passes on your plan
@@ -2084,7 +2084,8 @@ dependency.</p>
 that say what happens next, unchanged: <code>status</code>, <code>done</code>, <code>pause_category</code>,
 <code>pause_category_label</code>, <code>needs</code>, <code>next_command</code>, <code>workflow</code>, <code>stop_reason</code>,
 <code>worktree</code> (where the run changes files), <code>pause</code> (the pause a working run
-offers) and <code>pull_request</code> (a finished run's pull request step), with the <code>progress</code> line, the <code>explanation</code>, the <code>run_dir</code>, and, while a plan
+offers), <code>pull_request</code> (a finished run's pull request step) and <code>second_vendor</code>
+(the second vendor checking the run, with its <code>line</code>), with the <code>progress</code> line, the <code>explanation</code>, the <code>run_dir</code>, and, while a plan
 waits for approval, the <code>plan</code>: the plan's own terms as the status view's
 <code>displayed_plan.review_markdown</code> holds them (what it delivers, each criterion and the test that
 proves it, the tests it replaces, scope and limits), with none of the runner's records. The run
@@ -2094,7 +2095,8 @@ there and in <code>status --full</code> (#4363). The agent shows you these at ea
 for an approval, <code>needs.resolver_token</code> for an answer), and <code>token_variable</code> names the
 environment variable a <code>-</code> reads it from; both are null while the run works or needs no token.
 <code>answer</code> also takes <code>QUESTION_ID=TEXT</code> and <code>--resolver-token</code>, the shape the view's
-<code>next_command</code> writes.</p>
+<code>next_command</code> writes; <code>approve</code> accepts either positional <code>TOKEN</code> or <code>--token TOKEN</code>
+(alias <code>--approve-goal</code>).</p>
 <ul>
 <li><strong>Plan approval</strong> (<code>needs.kind</code> <code>approve_plan</code>) takes <code>needs.token</code> from the view
   whose plan you approved. Approval authorizes AutoCode to change files, so the
@@ -2235,7 +2237,7 @@ claude plugin install autocode@autocode
 latest GitHub release). Both find it through the repository's <code>skills.sh.json</code> and its
 <code>examples/agent-step/skills/autocode</code> directory.</p>
 <p>The plugin adds the AutoCode skill
-(<a href="https://github.com/charlieanna/autocode/blob/fcf84fcae603cd07eee6f61d74d4b8c4ea2c5a26/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
+(<a href="https://github.com/charlieanna/autocode/blob/298fb07cf0b3ca0ce8cf36de85f7fa6dcd524fd1/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
 Ask for AutoCode in your own words in a Git repository, for example <em>"Use AutoCode to
 add a --json flag to the report command"</em>; Claude starts the run, shows you its
 questions and plan, and passes on only your answers and approval. The agent uses AutoCode
