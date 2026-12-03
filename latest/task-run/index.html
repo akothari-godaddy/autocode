@@ -1896,7 +1896,7 @@
 
 
 <h1 id="task-run-interface">Task-run interface<a class="headerlink" href="#task-run-interface" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/3dea40f77cb5d0bed1adb8974f298d60c46146c1/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/f85333c6d3bb43228645f2911ed71a2087c31550/README.md">← Back to README</a></p>
 <p>How a program drives one AutoCode task run: start it, read where it stands,
 answer what it asks, and let it continue. This is the only supported way for
 code outside the runner (the scenario harness, <code>autocode issue</code>, the
@@ -3262,10 +3262,69 @@ launch. A later resume does not fabricate their history. Canonical completion
 reports bind these facts and show them in JSON and Markdown. The generated
 <a href="../reliability-table/">reliability table</a> lists dated samples and medians of
 recorded values, keeping fake and live profiles separate.</p>
+<h2 id="delivery-timing">Delivery timing<a class="headerlink" href="#delivery-timing" title="Permanent link">&para;</a></h2>
+<p><code>status()["delivery_timing"]</code> (<code>tools/autocode_delivery_timing.py</code>, #4381) measures one run's time per
+delivery and keeps the person's waits apart from execution:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>launched_at</code></td>
+<td>The same launch time as <code>interaction_timing</code>.</td>
+</tr>
+<tr>
+<td><code>first_question_seconds</code>, <code>first_plan_seconds</code>, <code>first_builder_seconds</code></td>
+<td>Seconds from launch to the first question, approval-ready plan and Builder dispatch.</td>
+</tr>
+<tr>
+<td><code>verified_result_seconds</code></td>
+<td>Seconds from launch to the saved completion of a run whose view says <code>done</code>; <code>null</code> otherwise.</td>
+</tr>
+<tr>
+<td><code>elapsed_seconds</code></td>
+<td>Seconds from launch to completion, or to now for a run that is not done. Includes every wait.</td>
+</tr>
+<tr>
+<td><code>human_wait_seconds</code></td>
+<td>Every plan shown for approval (by its exact token) and every question shown (by its id) until the person's matching saved event (the approval, the answer, brief feedback), and every answered AutoResolver request; overlapping waits count once.</td>
+</tr>
+<tr>
+<td><code>active_seconds</code></td>
+<td><code>elapsed_seconds</code> minus <code>human_wait_seconds</code>.</td>
+</tr>
+<tr>
+<td><code>stage_wall_union_seconds</code></td>
+<td>The stage attempts' wall union, the <code>efficiency</code> measurement's number.</td>
+</tr>
+<tr>
+<td><code>stage_wait_overlap_seconds</code>, <code>other_runner_seconds</code></td>
+<td>Stage time that falls inside a wait, and runner time inside neither, so that stage + wait - overlap + other = elapsed exactly.</td>
+</tr>
+<tr>
+<td><code>open_waits</code></td>
+<td>Requests still waiting for the person, each with <code>kind</code>, <code>id</code> and <code>shown_at</code>; an open wait counts up to now.</td>
+</tr>
+<tr>
+<td><code>complete</code>, <code>unknown_reasons</code></td>
+<td><code>complete</code> is true only for a done run with every part measured and no open wait; anything that cannot be measured is <code>null</code> and named here, never zero.</td>
+</tr>
+</tbody>
+</table>
+<p>The first display time of each request is latched in <code>interaction_timing</code> (<code>plan_displays</code>,
+<code>question_displays</code>) when it is shown. A run started before those maps existed reports its wait as
+unknown. The usage ledger takes the same record into a run's <code>usage.jsonl</code> row whenever the run is not
+running, and <code>autocode usage report</code> groups it per cohort as <code>delivery_timing</code>: the delivered runs' times,
+every recorded attempt's elapsed, active and waiting time, and elapsed time per verified delivery (all
+attempts' elapsed over the deliveries). An early stop therefore never counts as a faster delivery.</p>
 <h2 id="canonical-completion-evidence">Canonical completion evidence<a class="headerlink" href="#canonical-completion-evidence" title="Permanent link">&para;</a></h2>
 <p>Every newly completed task publishes <code>evidence.json</code> and <code>evidence.md</code> beside
 its <code>state.json</code>. The version 1 JSON schema is
-<a href="https://github.com/charlieanna/autocode/blob/3dea40f77cb5d0bed1adb8974f298d60c46146c1/tools/autocode-schemas/evidence-report.schema.json"><code>tools/autocode-schemas/evidence-report.schema.json</code></a>.
+<a href="https://github.com/charlieanna/autocode/blob/f85333c6d3bb43228645f2911ed71a2087c31550/tools/autocode-schemas/evidence-report.schema.json"><code>tools/autocode-schemas/evidence-report.schema.json</code></a>.
 Markdown is rendered deterministically from that document. The report records
 the approved plan, checked source snapshot, criterion results, independent
 commands and their exit codes, artifact paths and hashes, roles/models and
@@ -4144,7 +4203,7 @@ blocking finding. Identical failures only support that exemption when the cited
 file and line range are verified unchanged in the actual applied scratch source;
 changed, unknown and out-of-range locations retain the blocker. Legacy findings
 and reviews without an explicit patch retain blocking behavior. This attribution
-applies to review findings, not the task's acceptance criteria. See <a href="https://github.com/charlieanna/autocode/blob/3dea40f77cb5d0bed1adb8974f298d60c46146c1/docs/bugs/2026-10-19-review-patch-attribution.md">patch attribution</a>.</p>
+applies to review findings, not the task's acceptance criteria. See <a href="https://github.com/charlieanna/autocode/blob/f85333c6d3bb43228645f2911ed71a2087c31550/docs/bugs/2026-10-19-review-patch-attribution.md">patch attribution</a>.</p>
 <p><code>proof_stability</code> is the proving tests' repeats: <code>repeats</code>, <code>unstable</code> (each
 test, which side, its kind and the run outcomes), <code>unrepeated</code>, <code>next_step</code> when
 a test disagreed, and <code>note</code>; <code>null</code> when the proof did not repeat tests.
