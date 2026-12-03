@@ -2018,7 +2018,7 @@
 
 
 <h1 id="autocode-inside-your-coding-agent">AutoCode inside your coding agent<a class="headerlink" href="#autocode-inside-your-coding-agent" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/cf308fc41a3323dc0aaab5cc27b4f4bc0b3c1b23/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/fcf84fcae603cd07eee6f61d74d4b8c4ea2c5a26/README.md">← Back to README</a></p>
 <p>Most people already work in Claude Code, Codex or Cursor. AutoCode can run as one
 step inside that agent instead of replacing it: the agent starts an AutoCode run
 in the repository, tells you where it stands at each stop, passes on your plan
@@ -2235,7 +2235,7 @@ claude plugin install autocode@autocode
 latest GitHub release). Both find it through the repository's <code>skills.sh.json</code> and its
 <code>examples/agent-step/skills/autocode</code> directory.</p>
 <p>The plugin adds the AutoCode skill
-(<a href="https://github.com/charlieanna/autocode/blob/cf308fc41a3323dc0aaab5cc27b4f4bc0b3c1b23/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
+(<a href="https://github.com/charlieanna/autocode/blob/fcf84fcae603cd07eee6f61d74d4b8c4ea2c5a26/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
 Ask for AutoCode in your own words in a Git repository, for example <em>"Use AutoCode to
 add a --json flag to the report command"</em>; Claude starts the run, shows you its
 questions and plan, and passes on only your answers and approval. The agent uses AutoCode
@@ -2352,7 +2352,9 @@ own, like a run, so no call waits longer than <code>wait</code>. It ends <code>d
 breaks as <code>regressions</code>, changed tests that fail, tests that passed before and are now removed, renamed or
 skipped as <code>lost_tests</code>, whatever else the tests fail the change for as <code>other_failures</code>, the review's
 <code>findings</code>, and what it could not establish as <code>unverified</code>) and <code>defects</code>, its count of the tests it breaks,
-failing changed tests, lost tests, other failures and blocking findings, and <code>outcome</code>: <code>defects</code>, <code>no_defects</code>, or <code>not_checked</code> when no test shows the
+failing changed tests, lost tests, other failures and blocking findings, and <code>outcome</code>: <code>defects</code>, <code>no_defects</code>
+when a model reviewed the change, <code>no_defects_tests_only</code> (<code>review_ran: false</code>) when tests show the change
+without a model review, or <code>not_checked</code> when no test shows the
 change and no model reviewed it, with <code>defects</code> then null rather than 0; or <code>failed</code> with <code>error</code> when it could not check (not a Git checkout, an unknown
 base). The agent tells you the defects and fixes them only when you ask: fixing is a task, planned and
 approved like any other.</p>
