@@ -2040,7 +2040,7 @@
 
 
 <h1 id="autocode-inside-your-coding-agent">AutoCode inside your coding agent<a class="headerlink" href="#autocode-inside-your-coding-agent" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/00f1bcdce86492be3126e1adab6fbeac596db3d8/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/0793a3de2bba8185cd9c607a3fc64851619584c5/README.md">← Back to README</a></p>
 <p>Most people already work in Claude Code, Codex or Cursor. AutoCode can run as one
 step inside that agent instead of replacing it: the agent starts an AutoCode run
 in the repository, tells you where it stands at each stop, passes on your plan
@@ -2123,8 +2123,11 @@ environment variable a <code>-</code> reads it from; both are null while the run
 <li><strong>Plan approval</strong> (<code>needs.kind</code> <code>approve_plan</code>) takes <code>needs.token</code> from the view
   whose plan you approved. Approval authorizes AutoCode to change files, so the
   agent approves only when you say so; a token from an older plan is refused.</li>
-<li><strong>Plan changes</strong> (<code>revise_plan</code>, also at <code>approve_plan</code>) take your words for what to
-  change; AutoCode drafts a revised plan for a new approval.</li>
+<li><strong>Plan changes</strong> (<code>revise_plan</code>, at <code>approve_plan</code> or a pause whose chat input offers
+  <code>--feedback</code> to revise the plan, such as <code>PAUSED_ACCEPTANCE_TESTS</code>,
+  <code>PAUSED_DESIGN_CONFLICT</code>, <code>PAUSED_PLANNING_STALLED</code>, <code>PAUSED_PLANNING_BUDGET</code> or a
+  repairable <code>PAUSED_COMPONENT_PLAN</code>) take your words for what to change; AutoCode
+  drafts a revised plan for a new approval.</li>
 <li><strong>A question</strong> (<code>answer</code>) takes your answer and <code>needs.resolver_token</code> from the
   view you answered. Several answers to questions of the same request go in one
   call (<code>answer ID TEXT --and ID TEXT</code>, MCP <code>answers</code>), under that one token; the
@@ -2287,7 +2290,7 @@ claude plugin install autocode@autocode
 latest GitHub release). Both find it through the repository's <code>skills.sh.json</code> and its
 <code>examples/agent-step/skills/autocode</code> directory.</p>
 <p>The plugin adds the AutoCode skill
-(<a href="https://github.com/charlieanna/autocode/blob/00f1bcdce86492be3126e1adab6fbeac596db3d8/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
+(<a href="https://github.com/charlieanna/autocode/blob/0793a3de2bba8185cd9c607a3fc64851619584c5/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
 Ask for AutoCode in your own words in a Git repository, for example <em>"Use AutoCode to
 add a --json flag to the report command"</em>; Claude starts the run, shows you its
 questions and plan, and passes on only your answers and approval. The agent uses AutoCode
