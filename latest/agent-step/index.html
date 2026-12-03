@@ -2040,7 +2040,7 @@
 
 
 <h1 id="autocode-inside-your-coding-agent">AutoCode inside your coding agent<a class="headerlink" href="#autocode-inside-your-coding-agent" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/7bc5d56fb57e208a5596dfc833b1cc26f99dbb46/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/bb928aea1143c01d4530979344800c0537a50f9b/README.md">← Back to README</a></p>
 <p>Most people already work in Claude Code, Codex or Cursor. AutoCode can run as one
 step inside that agent instead of replacing it: the agent starts an AutoCode run
 in the repository, tells you where it stands at each stop, passes on your plan
@@ -2240,9 +2240,9 @@ and Completion Reviewer; without Codex the checks go to Gemini 4 Neon on a signe
 Antigravity CLI, and with Claude Code alone Fable 5.2 reviews the plan and Opus tests and
 completes (<a href="../models/#default-models">Default models</a>). The agent keeps these defaults, which
 need no flag, and changes a stage only when the person names a model for it.</p>
-<p>A stage whose model runs out of quota during a run is moved by AutoCode itself to the next
-signed-in tool in that order (<a href="../models/#when-a-roles-quota-runs-out">When a role's quota runs out</a>).
-When none can take it, the run asks a <code>route-ROLE</code> question. The skill has the agent answer it
+<p>A stage whose model runs out of quota during a run first moves by itself to another
+subscription model it can take (<a href="../models/#when-a-roles-quota-runs-out">When a role's quota runs out</a>).
+When AutoCode cannot move it, the run asks a <code>route-ROLE</code> question. The skill has the agent answer it
 itself, through <code>autocode agent-step answer</code>, with the first model <code>autocode stages list
 --run-dir RUN --json</code> offers on a signed-in subscription in the same order, never a model billed
 per token through an API key; when none is left, the stage waits for its quota to reset.</p>
@@ -2283,7 +2283,7 @@ claude plugin install autocode@autocode
 latest GitHub release). Both find it through the repository's <code>skills.sh.json</code> and its
 <code>examples/agent-step/skills/autocode</code> directory.</p>
 <p>The plugin adds the AutoCode skill
-(<a href="https://github.com/charlieanna/autocode/blob/7bc5d56fb57e208a5596dfc833b1cc26f99dbb46/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
+(<a href="https://github.com/charlieanna/autocode/blob/bb928aea1143c01d4530979344800c0537a50f9b/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
 Ask for AutoCode in your own words in a Git repository, for example <em>"Use AutoCode to
 add a --json flag to the report command"</em>; Claude starts the run, shows you its
 questions and plan, and passes on only your answers and approval. The agent uses AutoCode
