@@ -70,6 +70,16 @@ PR template asks for an entry here; a change without one is incomplete.
   progressive run paused `PAUSED_PROGRESSIVE_AUTHORITY` for the person. The launch now excuses exactly the
   runner's own saved test files, checked by their recorded digests; any other change since the assignment,
   a person's edit to one of those files included, is still refused.
+- **`autocode verify` counts every reason its tests fail a change (#4386).** A change that removed, renamed or
+  skipped the test it broke, stopped a test module from loading (a syntax error among them), deleted a test
+  file, made the suite exit nonzero with every test passing, or narrowed a test script read 0 defects and exit
+  0, though the proof engine failed it. The report now reads the engine's own failures: `lost_tests` names the
+  tests that passed before and neither pass nor fail now, `other_failures` gives every further reason in the
+  engine's words, and both count in `defects`. A change no test shows is still a note (`untested`). A test or
+  test file that is only renamed is reported as lost too, as the engine cannot tell it from one replaced.
+  The scratch copies the tests run in now get the checkout's installed dependencies (`node_modules`, a
+  virtualenv): before, a project whose test runner needs them, such as Vitest, was never replayed and read as
+  untested. A run of the changed tests that could not start, or timed out, is reported as not established.
 - **The agent conformance check reads a phrase as words.** An agent that wrote "lines-only" or bolded the
   phrase no longer fails a check for "lines only"; a phrase with symbols, such as `--json`, must still appear as
   written ([Agent conformance](docs/agent-conformance.md)).
