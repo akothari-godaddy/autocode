@@ -1543,6 +1543,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#set-up-autocode-from-an-agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Set up AutoCode from an agent
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#add-autocode-to-your-agents-with-setup" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1937,6 +1948,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#set-up-autocode-from-an-agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Set up AutoCode from an agent
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#add-autocode-to-your-agents-with-setup" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2018,7 +2040,7 @@
 
 
 <h1 id="autocode-inside-your-coding-agent">AutoCode inside your coding agent<a class="headerlink" href="#autocode-inside-your-coding-agent" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/45fe428d85a292815c3577d4d1b2ce2240fe5273/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/04e90d8b12a498dba6f227a534566dd50dfc1bb5/README.md">← Back to README</a></p>
 <p>Most people already work in Claude Code, Codex or Cursor. AutoCode can run as one
 step inside that agent instead of replacing it: the agent starts an AutoCode run
 in the repository, tells you where it stands at each stop, passes on your plan
@@ -2200,6 +2222,30 @@ done</code>) and <code>progress</code> counts up from 1, with no <code>total</co
 takes is unknown. A client that resets its tool timeout on progress can then wait
 longer than that timeout in one call; any client can show the line to the person.
 A call without a token gets no notifications.</p>
+<h2 id="set-up-autocode-from-an-agent">Set up AutoCode from an agent<a class="headerlink" href="#set-up-autocode-from-an-agent" title="Permanent link">&para;</a></h2>
+<p>A person driving AutoCode through a coding agent should not be asked which tool or model a
+stage runs: the agent sets AutoCode up and reports the result. The skill tells it to read
+one command, which asks nothing, launches no model and changes nothing:</p>
+<pre><code class="language-sh">autocode setup --json
+</code></pre>
+<p><code>backends</code> says which tools are installed and signed in (Claude Code, Codex, Antigravity CLI,
+Gemini CLI, OpenCode, Kilo), with each signed-out tool's sign-in command, which the person
+runs in their own terminal. <code>new_runs_use</code> names the tool a new run takes, by the rule the
+runner itself uses (#4440), and <code>routes</code> gives each stage's <code>tool</code>, <code>model</code>, <code>effort</code> and
+<code>source</code>: <code>default</code> (AutoCode's default stage models), <code>second_vendor</code> (a checking stage that
+another vendor's signed-in tool takes) or <code>chosen</code> (a choice saved with <code>autocode stages</code>). On
+a machine with Claude Code and Codex signed in that is Opus 5.5 for Requirements and the
+Planner, Sonnet 5.5 for the Builder, and GPT-6.2 Sol on Codex for the Plan Reviewer, Tester
+and Completion Reviewer; without Codex the checks go to Gemini 4 Neon on a signed-in
+Antigravity CLI, and with Claude Code alone Fable 5.2 reviews the plan and Opus tests and
+completes (<a href="../models/#default-models">Default models</a>). The agent keeps these defaults, which
+need no flag, and changes a stage only when the person names a model for it.</p>
+<p>A stage whose model runs out of quota during a run is moved by AutoCode itself to the next
+signed-in tool in that order (<a href="../models/#when-a-roles-quota-runs-out">When a role's quota runs out</a>).
+When none can take it, the run asks a <code>route-ROLE</code> question. The skill has the agent answer it
+itself, through <code>autocode agent-step answer</code>, with the first model <code>autocode stages list
+--run-dir RUN --json</code> offers on a signed-in subscription in the same order, never a model billed
+per token through an API key; when none is left, the stage waits for its quota to reset.</p>
 <h2 id="add-autocode-to-your-agents-with-setup">Add AutoCode to your agents with setup<a class="headerlink" href="#add-autocode-to-your-agents-with-setup" title="Permanent link">&para;</a></h2>
 <p><code>autocode setup</code> does this once for every coding agent it finds. In a terminal it lists
 Claude Code, Codex and Cursor where it finds them, says whether each already has
@@ -2237,7 +2283,7 @@ claude plugin install autocode@autocode
 latest GitHub release). Both find it through the repository's <code>skills.sh.json</code> and its
 <code>examples/agent-step/skills/autocode</code> directory.</p>
 <p>The plugin adds the AutoCode skill
-(<a href="https://github.com/charlieanna/autocode/blob/45fe428d85a292815c3577d4d1b2ce2240fe5273/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
+(<a href="https://github.com/charlieanna/autocode/blob/04e90d8b12a498dba6f227a534566dd50dfc1bb5/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
 Ask for AutoCode in your own words in a Git repository, for example <em>"Use AutoCode to
 add a --json flag to the report command"</em>; Claude starts the run, shows you its
 questions and plan, and passes on only your answers and approval. The agent uses AutoCode

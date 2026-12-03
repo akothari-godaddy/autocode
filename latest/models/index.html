@@ -2340,7 +2340,7 @@
 
 
 <h1 id="models-roles-and-escalation">Models, roles, and escalation<a class="headerlink" href="#models-roles-and-escalation" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/45fe428d85a292815c3577d4d1b2ce2240fe5273/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/04e90d8b12a498dba6f227a534566dd50dfc1bb5/README.md">← Back to README</a></p>
 <h2 id="roles">Roles<a class="headerlink" href="#roles" title="Permanent link">&para;</a></h2>
 <p>Every stage of a run has a <strong>role</strong>. Role names describe responsibilities, not
 mandatory models — each role can select any provider/model from <code>opencode models</code>
@@ -2512,7 +2512,7 @@ review allowance leaves room for it (a large plan, <code>plan_review_call_limit<
 final review and the Planner never climbs. If the stronger revision is still blocked, the
 final review returns the open concerns to you as blocking questions.</p>
 <p>Two scripted scenarios check these rows end to end, through <code>autocode --status --json</code>
-(<a href="https://github.com/charlieanna/autocode/blob/45fe428d85a292815c3577d4d1b2ce2240fe5273/scenarios/README.md#catalog">catalog</a>). In <code>escalation-converts</code> the Builder's stronger
+(<a href="https://github.com/charlieanna/autocode/blob/04e90d8b12a498dba6f227a534566dd50dfc1bb5/scenarios/README.md#catalog">catalog</a>). In <code>escalation-converts</code> the Builder's stronger
 attempt fixes what its ordinary attempts could not: one row, from the Builder's route to GPT-6
 Sol XHigh, one attempt with its cost, <code>passed</code>, and the run completes; <code>escalation_outcomes</code>
 stamps that attempt and the ordinary retry before it <code>passed</code> too. In <code>escalation-ladder-end</code>
@@ -2628,7 +2628,8 @@ are three ways to get that:</p>
 <li>
 <p><strong>OpenCode or Kilo with two vendors' accounts</strong>, for example a ChatGPT login and a Z.ai
   or Anthropic key. Each checker then runs on another family than what it checks, as in
-  the defaults above. A signed-in OpenCode comes first when a run names no backend.</p>
+  the defaults above. A run that names no backend takes OpenCode when neither Claude Code
+  nor Codex is signed in (<code>autocode connections list --new-runs</code> and <code>autocode setup</code> say which).</p>
 </li>
 <li><strong>Claude Code with chosen stages on Antigravity CLI, Gemini CLI or Codex</strong>:
   <code>autocode "…" --engine claude --role-transport tester=agy --tester-model gemini-4-neon</code>
@@ -2835,7 +2836,7 @@ own backend, and each stage's record says what ran, what would be suggested and 
 turns it back on, and <code>AUTOCODE_AUTO_CHOICE=off|shadow</code> wins over the saved switch. A ledger that cannot be
 read is recorded as unavailable and never stops a launch.</p>
 <p>On 208 saved runs the rules held, and nothing was suggested: every run had used one route per stage, so
-there was no second route to compare (<a href="https://github.com/charlieanna/autocode/blob/45fe428d85a292815c3577d4d1b2ce2240fe5273/docs/bugs/2026-11-28-route-suggestion-backtest.md">the replay</a>,
+there was no second route to compare (<a href="https://github.com/charlieanna/autocode/blob/04e90d8b12a498dba6f227a534566dd50dfc1bb5/docs/bugs/2026-11-28-route-suggestion-backtest.md">the replay</a>,
 <code>tools/autocode_route_backtest.py</code>).</p>
 <h3 id="ranking-your-own-models-by-measurement">Ranking your own models by measurement<a class="headerlink" href="#ranking-your-own-models-by-measurement" title="Permanent link">&para;</a></h3>
 <p>Automatic selection ranks only the models it has evidence for. Until now that was the shipped
