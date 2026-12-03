@@ -11,6 +11,12 @@ PR template asks for an entry here; a change without one is incomplete.
 
 ### Added
 
+- **A started run's stage can move to another signed-in tool (#4445).** `stages list --run-dir` offered only
+  the run's own tool's models and `--role-transport` was refused once a run started, so following the new default
+  stage models in a Kilo run meant dropping 18 hours of work. On a run on the facade engine the list now offers
+  each other installed tool's models as `TOOL:MODEL`, and `--stage-model STAGE TOOL:MODEL EFFORT` saves the binding
+  a launch's `--role-transport` would, after the same sign-in, listing, billing and independence checks. A
+  Codex-engine run keeps its own tool, and the list says so.
 - **An agent sets AutoCode up and chooses its models (#4440, #4465, #4466).** `autocode setup --json` now
   returns `routes`: each stage's tool, model, level and why (`default`, `second_vendor` or `chosen`), read
   without a model call, and the text output lists each stage's model. The agent skill has a "Set up AutoCode
@@ -96,6 +102,39 @@ PR template asks for an entry here; a change without one is incomplete.
 
 ### Fixed
 
+- **A signed-in tool's own update no longer stops a run (#4473).** The Antigravity CLI updated itself from 1.5.22
+  to 1.5.23 while three runs were in flight, and each paused `PAUSED_TRANSPORT_CHANGED` for the person, one with a
+  finished Plan Reviewer's answer set aside and two with no recovery that worked. When only a tool's version
+  changed, the run now records the update under `settings.tool_updates` and continues; any other identity change
+  still pauses, and its explanation now names the recovery the CLI accepts.
+- **A stopped stage recovers instead of asking the person (#4421, #4422, #4465, #4466, #4424).** Resuming a run
+  paused at process cleanup no longer crashes the controller when the stopped job's recovery authorized its own
+  retry. A stage stopped on a signal after running its whole hard limit is recognized as a deadline stop, so it
+  retries with a longer deadline instead of the same hour. A quota stop moves the stopped stage to another signed-in
+  tool in the decided second-vendor order (`autocode_quota_fallback`) instead of asking for `TOOL:MODEL`, and a route
+  question the run still asks takes the person's answer through `agent-step`. A plan whose command runs a relative
+  program the main checkout has and the task worktree lacks (`.venv/bin/python`) goes back to the Planner on every
+  engine, and the pause for such a program names the worktree, not the host.
+- **An orphaned attempt or an unadmitted check no longer stops the run (#4442, #4463).** A finished attempt that left
+  its artifacts and no stage record is recorded as interrupted, with its usage, and archived when the next launch
+  would take its number, instead of pausing PAUSED_UNCERTAIN_STAGE with no way to settle it; only once its
+  supervision receipt shows every process gone and no record names its files. A command whose supervision never
+  admitted it (the keeper did not arm, the host refused the launch) ran nothing and is tried again after 5 and 30
+  seconds within its own deadline; a runner check that still cannot start is an undetermined check
+  (PAUSED_VERIFICATION_UNCERTAIN), never a report rejection charged to the stage's repair allowance.
+- **Who holds a run is read from the run, not guessed (#4446, #4423, #4452).** `agent-step` and MCP report
+  `working: true` with no `needs` while any live controller holds the run, whoever started it, and refuse a
+  decision until it stops; before, a run the person's terminal was driving read as stopped with a `continue`. A
+  run saved waiting on the person whose question a newer controller reads as unpublished (`RESOLVER_PENDING`)
+  is listed as Ready to continue, not working, so it no longer refuses a new start in its checkout. A start
+  refused over another process now names the run it works on, and a process whose listing could not confirm it
+  is judged by its own arguments once it settles, so an agent's status poll no longer refuses a start.
+- **Progressive slices and check timeouts no longer stop for the person (#4428, #4438).** A progressive run's
+  first slice starts with its whole stage-time and review allowance: planning before approval counts toward the
+  run's total and the planning call cap, not toward S1, which paused before its first Builder whenever planning
+  took longer than one slice. The slice-budget pause now names `--max-milestone-seconds`, not a plain resume. A
+  Resolver offer to raise a suite, tool or stage timeout is taken by AutoCode within the run's total time limit
+  and recorded, at most twice a run, instead of being asked.
 - **Reconnecting to a durable run no longer stops its controller from starting (#4467).** A person who listed
   a run's launches (`worker launches`) or repeated a launch whose reply was lost, while the dispatched controller
   started, had that command read as a second runner: the controller refused with "Existing run process ... is

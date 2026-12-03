@@ -162,8 +162,9 @@ TABLE: dict[str, tuple[str, str]] = {
         "--resume-paused re-checks the saved routes. Start a new run with --joint-planning --planning-v2 to configure the required roles.",
     ),
     "PAUSED_PROGRESSIVE_BUDGET": (
-        "A progressive run's budget is exhausted.",
-        "--resume-paused raises the bound and continues.",
+        "A progressive run's slice used its stage-time or review allowance.",
+        "--resume-paused --max-milestone-seconds N with a larger N continues the slice; a plain --resume-paused "
+        "does not change its allowance.",
     ),
     "PAUSED_RATE_LIMIT": (
         "The provider rate-limited the run; this is an operational pause, not a product failure.",
@@ -206,8 +207,9 @@ TABLE: dict[str, tuple[str, str]] = {
         "--resume-paused re-checks; if it persists, the provider setup needs attention.",
     ),
     "PAUSED_TRANSPORT_CHANGED": (
-        "The provider transport changed under the run.",
-        "--accept-transport-change records it, then --resume-paused.",
+        "A tool's settings, account or executable changed under the run (its own update alone does not stop it).",
+        "On a run on one tool, --resume-paused --accept-transport-change records the change; on a run whose "
+        "stages use several tools, start a new task.",
     ),
     "PAUSED_TRANSPORT_MIGRATION": (
         "A transport migration is in progress.",

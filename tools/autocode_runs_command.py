@@ -220,6 +220,11 @@ def _row(workspace: Path, run_dir: Path, now: float, changesets, *, checkpoint) 
     reason = None
     bucket = _bucket(need.get("kind"), shown_status, new_run_required=bool(need.get("new_run_required")))
     ready = False
+    if bucket == WORKING and controller_owner.unpublished_wait(state, human_projection, run_dir, workspace):
+        # Saved waiting on the person, and its question or plan only needs its writer to publish it again
+        # (RESOLVER_PENDING, e.g. read by a newer controller): nothing runs it, so it is not working and must
+        # not hold the workspace against a new start (#4423).
+        bucket, ready = NEEDS, True
     if bucket == WORKING and command and handoff:
         # Saved by an answer, approval or follow-up and left for the person to continue: nothing runs
         # it, so it needs them, not patience (#2332).

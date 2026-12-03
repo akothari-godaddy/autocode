@@ -20,11 +20,13 @@ import re
 try:
     from . import autocode_providers as providers
     from . import autocode_route_backend as route_backend
+    from . import autocode_tool_update as tool_update
     from . import autocode_transport_difference as difference
     from . import autocode_util as util
 except ImportError:
     import autocode_providers as providers
     import autocode_route_backend as route_backend
+    import autocode_tool_update as tool_update
     import autocode_transport_difference as difference
     import autocode_util as util
 
@@ -133,7 +135,10 @@ def guard(args, state: RunState):
     settings = state.get("settings")
     selected = getattr(args, "role_transport", None)
     if selected and (settings or state.get("sessions") or state.get("history")):
-        raise ValueError("--role-transport is only available when starting a new run; saved tools are immutable")
+        raise ValueError(
+            "--role-transport is only available when starting a new run; to move a started run's stage to "
+            "another connected tool, use --stage-model STAGE TOOL:MODEL EFFORT between stages"
+        )
     if selected and getattr(args, "replay_recording", None):
         raise ValueError("--role-transport cannot combine with recorded replay")
     if enabled(settings) and getattr(args, "accept_transport_change", False):
@@ -303,10 +308,11 @@ def split_answer(model):
 
 
 def rebind(settings, role, provider, identity):
-    """Move one saved role to ``provider`` at a quota stop the person answered (owner decision 2026-11-16).
+    """Move one saved role to ``provider`` (owner decision 2026-11-16; #4445).
 
-    The run's tools are otherwise immutable once it starts (``guard``). Here the person named a model on
-    another connected tool for a role whose quota ran out, so this writes the same binding ``configure``
+    The run's tools are otherwise fixed once it starts (``guard``). Here a quota stop moved the role, or the
+    person named a model on another connected tool for it between stages (``--stage-model STAGE
+    TOOL:MODEL EFFORT``), so this writes the same binding ``configure``
     writes at launch: the role's route on the facade engine and its tool identity, or neither when the
     role returns to the run's own tool. No other role's binding changes.
     """
@@ -334,7 +340,9 @@ def adapter(settings, role, fallback, workspace=None):
         raise ValueError("Saved role transport requires its configured tool; no fallback")
     if workspace is not None:
         current = facade.local_settings(workspace)
-        if facade.transport_drift(current, selected["identity"]):
+        if facade.transport_drift(current, selected["identity"]) and not tool_update.adopt(
+            settings, selected["identity"], current, binding=PREFIX + str(role)
+        ):
             base = f"The saved {role} tool identity changed; no fallback"
             raise util.Paused("PAUSED_TRANSPORT_CHANGED", difference.reason(base, current, selected["identity"]))
     return facade

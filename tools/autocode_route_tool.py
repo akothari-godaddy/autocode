@@ -40,17 +40,17 @@ def prepare(settings: dict, role: str, tool: str, model: str, origin: dict, fall
     return bind(settings, role, settings["roles"][role], tool, model, fallback, workspace)
 
 
-def bind(settings: dict, role: str, route: dict, tool: str, model: str, fallback, workspace) -> dict:
+def bind(settings: dict, role: str, route: dict, tool: str, model: str, fallback, workspace, *, resolve=None) -> dict:
     """``{"binding", "configured"}`` for running ``role``'s ``route`` on ``tool`` with ``model``, checked as a launch is.
 
-    The one check behind every move of a job to another tool: a quota answer (``prepare``) and a pinned
-    Investigator (``--investigator-model TOOL:MODEL``). Raises ValueError for a run off the facade engine,
+    The one check behind every move of a job to another tool: a quota answer (``prepare``), a pinned
+    Investigator (``--investigator-model TOOL:MODEL``) and a started run's stage (``--stage-model``, #4445). Raises ValueError for a run off the facade engine,
     a tool that is not connected, or a model that tool does not list or cannot bill."""
     if settings.get("engine") != "opencode":
         raise ValueError("Only a run on a connected tool can move a job to another one; Codex keeps its own")
     own = settings.get("provider") or "opencode"
     try:
-        facade = fallback if tool == own and fallback is not None else providers.resolve(tool)
+        facade = fallback if tool == own and fallback is not None else (resolve or providers.resolve)(tool)
     except (ValueError, RuntimeError, OSError) as error:
         raise ValueError(f"{tool} is not a connected tool: {error}") from None
     configured = bool(getattr(facade, "CONFIGURED", False))

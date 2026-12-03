@@ -408,6 +408,41 @@ class SkillCommandLineTests(StepCommandLine):
         self.assertEqual("approve_plan", planned["needs"]["kind"], planned)
         self.assertEqual({"agent-step"}, callers(planned["run_dir"]))
 
+    def test_a_run_another_controller_resumed_reads_as_working_with_no_action(self):
+        # #4446: the person's terminal resumed a paused run with the CLI while the agent polled its status. The
+        # status said working: false with the old pause and its resume, so the agent saw a stopped run.
+        hold = self.hold_provider()
+        self.summary_within(30, "start", BRIEF, "--", *FIXTURE_OPTIONS)
+        self.assertTrue(self.summary("status", "--wait", "5")["working"])
+        self.summary_within(30, "pause")
+        hold.unlink()
+        stopped = self.summary("status", "--wait", WAIT)
+        self.assertEqual(("PAUSED_INTERVENTION", "resume"), (stopped["status"], stopped["needs"]["kind"]), stopped)
+        hold.write_text("hold", encoding="utf-8")
+        # The person's terminal: the CLI acknowledges the pause, then a controller drives the run.
+        env = {**os.environ, **self.env}
+        where = ["--workspace", str(self.workspace), "--run-dir", stopped["run_dir"]]
+        subprocess.run([*taskrun.AUTOCODE, *where, "--resume-paused"], cwd=self.workspace, env=env, capture_output=True)
+        cli = subprocess.Popen(
+            [*taskrun.AUTOCODE, *where, "--no-chat"],
+            cwd=self.workspace,
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.STDOUT,
+        )
+        self.addCleanup(cli.wait, 120)
+        self.addCleanup(hold.unlink, missing_ok=True)
+        for _ in range(20):  # until the terminal's controller has started (its own ownership receipt)
+            held = self.summary("status")
+            if held["working"] or held["status"] not in ("RUNNING", "PAUSED_INTERVENTION"):
+                break
+            subprocess.run(["sleep", "0.2"], check=True)
+        self.assertIsNone(cli.poll(), "the terminal's controller is still driving the run")
+        self.assertTrue(held["working"], held)
+        self.assertIsNone(held["needs"], held)
+        self.assertIn("Another AutoCode process is working on this run", self.step("resume", code=1).stderr)
+        hold.unlink()
+
     def hold_provider(self) -> Path:
         return hold_the_provider(self, self.env)
 
@@ -844,6 +879,30 @@ class AgentStepTests(unittest.TestCase):
             with self.assertRaisesRegex(agent_step.StepError, "person's to decide.*--resolver-response"):
                 self.step.respond("answer", token="t", question_id="q", text="yes")
         answer.assert_not_called()
+
+    def test_a_route_question_relays_the_persons_model_choice(self):
+        # #4466: "Plan Reviewer's quota is exhausted; name the model to continue on" was refused as
+        # person-only, and the person had to leave the agent and type a CLI command with a token.
+        view = {
+            "status": "WAITING_FOR_USER",
+            "done": False,
+            "needs": {
+                "kind": "answer",
+                "resolver_scope": "operational_exhaustion",
+                "resolver_token": "t",
+                "route": {"role": "plan_reviewer"},
+                "questions": [{"id": "route-plan_reviewer"}],
+            },
+        }
+        after = {"status": "PAUSED_STAGE_ABANDONED", "done": False, "needs": {"kind": "continue"}}
+        with (
+            mock.patch.object(taskrun.TaskRun, "status", return_value=view),
+            mock.patch.object(taskrun.TaskRun, "answer_many", return_value=after) as answer_many,
+            mock.patch.object(self.step, "_launch"),
+            mock.patch.object(self.step, "_settled", return_value={"status": "RUNNING"}),
+        ):
+            self.step.respond("answer", token="t", question_id="route-plan_reviewer", text="agy:gemini-4-neon")
+        answer_many.assert_called_once_with({"route-plan_reviewer": "agy:gemini-4-neon"}, resolver_token="t")
 
     def test_answer_on_resolver_pending_delegates_to_core_instead_of_dropping_answers(self):
         """#4399: RESOLVER_PENDING/continue does not pre-reject answer so core can rebind_stale atomically."""

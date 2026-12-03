@@ -252,21 +252,23 @@ def save(choices: dict, file=None, *, allowed=_KEEP) -> Path:
     return file
 
 
-def offers(backend, workspace=None, *, resolve=None, discover=None, file=None, every=False) -> list[dict]:
+def offers(backend, workspace=None, *, resolve=None, discover=None, file=None, every=False, facade=False) -> list[dict]:
     """The models a stage on ``backend`` may run, each with the levels it takes and its family.
 
     Only the models the person allows AutoCode to use (``allowed``), unless ``every``: then every model
-    the backend's accounts serve, which is what a person picks that list from.
+    the backend's accounts serve, which is what a person picks that list from. ``facade`` lists the tool as
+    a stage bound to it runs it, through its provider config (the bundled ``codex`` config reads Codex's
+    own catalog), not as the Codex engine's fixed list.
     ``levels_listed`` says whether the levels come from the tool's own listing; otherwise they are
     AutoCode's scale and the tool's own check decides at launch. Raises RuntimeError or ValueError when
     the tool cannot list what its accounts serve, so a person is never offered a guess.
     """
-    listed = _offers(backend, workspace, resolve=resolve, discover=discover)
+    listed = _offers(backend, workspace, resolve=resolve, discover=discover, facade=facade)
     return listed if every else allowed_models.keep(listed, allowed(backend, file))
 
 
-def _offers(backend, workspace, *, resolve, discover) -> list[dict]:
-    if backend == "codex":
+def _offers(backend, workspace, *, resolve, discover, facade=False) -> list[dict]:
+    if backend == "codex" and not facade:
         return [_option(model, None, account="ChatGPT (Codex login)", billing="subscription") for model in CODEX_MODELS]
     provider = (resolve or providers.resolve)(backend)
     auth_table = getattr(provider, "auth_table", None)
@@ -544,13 +546,32 @@ def _candidate(option) -> dict:
     }
 
 
-def run_view(backend, routes, set_command, workspace=None, *, resolve=None, discover=None, backends=None) -> dict:
+def run_view(
+    backend,
+    routes,
+    set_command,
+    workspace=None,
+    *,
+    resolve=None,
+    discover=None,
+    backends=None,
+    others=(),
+    facade_engine=False,
+) -> dict:
     """The same stage list for one started run: ``routes`` (``{role: {"model", "effort"}}``) is what it runs.
 
     A started run keeps its own routes (autocode_run_stage_models changes them), so each stage's
     ``chosen`` and ``default`` are the run's current route, an option is ``unavailable`` against the
     run's other routes, and ``set.next_command`` is ``set_command(role)``, with the same ``MODEL`` and
     ``EFFORT`` placeholders. There is nothing to reset and no file: ``reset`` and ``file`` are null.
+    ``backends`` maps each role to the tool it runs on now, shown as the stage's ``tool``.
+
+    ``others`` (``[(tool, label, options, stop)]``) are other signed-in tools a stage may move to (#4445). On
+    a run on the facade engine (``facade_engine``), each stage lists every listed tool's models, the tool it
+    runs on now first, each option with ``tool`` naming its tool and ``model`` spelled as ``MODEL`` takes it:
+    bare on the stage's own tool, ``TOOL:MODEL`` on any other. The view's ``tools`` lists ``others``, each
+    with its ``stop`` when it could not list its models. A tool bound as a facade lists through its provider
+    config (``offers(facade=True)``), the bundled ``codex`` config included.
     """
     backends = backends or {role: backend for role in routes}
     listings = {}
@@ -558,22 +579,31 @@ def run_view(backend, routes, set_command, workspace=None, *, resolve=None, disc
     # A run without saved routes still reports whether its backend's catalogue is available.
     for tool in dict.fromkeys(backends.values() or (backend,)):
         try:
-            listings[tool] = offers(tool, workspace, resolve=resolve, discover=discover)
+            listings[tool] = offers(tool, workspace, resolve=resolve, discover=discover, facade=facade_engine)
         except captured.ProcessError:
             raise
         except (RuntimeError, ValueError, OSError) as error:
             listings[tool] = []
             stops.append(f"{tool}: {error}")
     stop = "; ".join(stops) or None
+    for tool, _label, listed, _why in others:
+        listings.setdefault(tool, listed)
     effective = {role: route["model"] for role, route in routes.items()}
     stages = []
     for role, _job, does, advice in STAGES:
         if role not in routes:
             continue  # a run saved before this stage had its own route
-        tool = backends[role]
-        options = listings[tool]
-        rows = _rows(role, options, effective, tool, backends=backends)
+        on = backends[role]
+        tools = [on, *(tool for tool in listings if tool != on)] if facade_engine else [on]
+        rows = []
+        for tool in tools:
+            # A model on the tool the stage runs on now is named bare; any other tool's as TOOL:MODEL.
+            rows += [
+                {**row, "model": row["model"] if tool == on else f"{tool}:{row['model']}", "tool": tool}
+                for row in _rows(role, listings[tool], effective, tool, backends=backends)
+            ]
         current = {"model": routes[role]["model"], "effort": routes[role].get("effort")}
+        offered = {row["model"] for row in rows if row["tool"] == on}
         stages.append(
             {
                 "id": role,
@@ -582,8 +612,9 @@ def run_view(backend, routes, set_command, workspace=None, *, resolve=None, disc
                 "advice": advice,
                 "flag": f"--{role.replace('_', '-')}-model",
                 "effort_flag": f"--{role.replace('_', '-')}-reasoning-effort",
-                "default": {**current, "offered": any(row["model"] == current["model"] for row in rows)},
+                "default": {**current, "offered": current["model"] in offered},
                 "chosen": current,
+                "tool": on,
                 "options": rows,
                 "set": {"next_command": list(set_command(role))},
                 "reset": None,
@@ -598,6 +629,7 @@ def run_view(backend, routes, set_command, workspace=None, *, resolve=None, disc
         "options_stop": stop,
         "stages": stages,
         "models": None,  # a started run keeps its routes; Stage models changes which models AutoCode may use
+        "tools": [{"tool": tool, "label": label, "stop": why} for tool, label, _options, why in others],
     }
 
 

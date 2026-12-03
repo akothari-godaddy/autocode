@@ -364,6 +364,24 @@ The level you name is exact, like a typed flag. It answers nothing and launches 
 stays where it was. The status view's `stage_models` says whether a change can be saved now
 ([Stage choices for clients](task-run.md#stage-choices-for-clients)).
 
+A stage can also move to another signed-in tool (#4445), for example to follow new default stage
+models in a run that started on Kilo:
+
+```sh
+autocode --run-dir RUN --stage-model builder claude:claude-sonnet-5-5 medium \
+                       --stage-model tester codex:gpt-6.2-sol high
+```
+
+On a run on the facade engine (any provider, or Claude Code), `stages list --run-dir` lists each
+other installed tool's models after the stage's own: an option's `tool` names its tool, and its
+`model` is what `MODEL` takes, bare on the tool the stage runs on now and `TOOL:MODEL` on any other.
+The view's `tools` lists those tools, each with a `stop` when it could not list its models, and
+each stage's `tool` names the one it runs on now. `TOOL:MODEL` saves the binding `--role-transport`
+would save at launch, after the same checks: the tool's sign-in, its listing and billing route for
+the model, and every independence rule. The assignment records the move as its `tool`, and every
+other stage keeps its tool. `TOOL:MODEL` naming the run's own tool moves a stage back. A run on the
+Codex engine keeps its own tool, and the list says so in `tools_stop`.
+
 ## Choosing models automatically
 
 New CLI and `TaskRun.start` runs choose models automatically from the selected tool's
@@ -938,6 +956,19 @@ way a launch with `--role-transport` would check, and the move is saved as that 
 saves it: the job's tool, with the tool's identity, and the `route_assignment` records
 `tool: {from, to}`. Answering the job's own tool name, or no tool, keeps its tool. A
 parallel Builder and a Codex run keep their own tool.
+
+AutoCode makes that move itself first (#4465). When no other model on the stopped job's
+own tool can take it (they share the account whose quota ran out), it moves the job to the
+next signed-in tool in the owner's decided order: for a checking stage (Plan Reviewer,
+Tester, Completion Reviewer) the run's second vendors (`autocode_second_vendor`: on a
+Claude Code run Codex, then Antigravity, then Gemini CLI) and then the run's own tool; for
+any other stage the run's own tool first. It takes that tool's own default model for the
+stage, only when the tool is installed, passes the same sign-in and billing checks a launch
+runs, and keeps every independence rule, and never a tool that already ran out in this run.
+The `route_assignment` it records has `actor: runner` and `tool: {from, to}`. The question
+above is asked only when no signed-in tool can take the job; an agent relays the person's
+answer through `autocode agent-step answer` (#4466). `--single-model` and `--no-auto-select`
+keep every stage where it is.
 
 A model is refused, and the run stays paused with the question open, when a launch
 would refuse it:

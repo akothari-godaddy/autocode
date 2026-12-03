@@ -113,6 +113,8 @@ if mode=='abandon':
 if mode not in ('success','terminal','abandon','exit42','capacity','rate','external','lock','filtered','apierror'):
  real_deadline=autocode.processes.wait_for_stage
  def deadline(child, seconds, checkpoint, *, activity=None, **kwargs):
+  # deadcleanup: the stage's own provider is recorded, then exits: nothing of it is alive at the resume (#4421).
+  row=autocode.processes.process_table({child.pid}).get(child.pid) if mode=='deadcleanup' else None
   code=child.wait(timeout=10)
   if os.environ.get('JOB_TIMEOUTS') and len(Path(os.environ['JOB_CALLS']).read_text().splitlines())>int(os.environ['JOB_TIMEOUTS']):
    if os.environ.get('JOB_SLOW_RETRY_START'):
@@ -124,8 +126,8 @@ if mode not in ('success','terminal','abandon','exit42','capacity','rate','exter
     if stopped:
      checkpoint([]);activity.timeout=stopped;return code,True
    return real_deadline(child, seconds, checkpoint, activity=activity, **kwargs)
-  checkpoint([])
-  if mode=='cleanup':raise autocode.processes.ProcessError('injected cleanup cannot be proved')
+  checkpoint([autocode.processes.identity(row)] if row else [])
+  if mode in ('cleanup','deadcleanup'):raise autocode.processes.ProcessError('injected cleanup cannot be proved')
   if mode=='idle':
    # Move the real monitor run_role built past its limit: its own reason is the stop reason.
    later=activity.clock()+activity.idle_limit;activity.clock=lambda:later
@@ -494,6 +496,23 @@ class JobFailureTaskRunTests(JobHarness):
             run.retry_job(token)
         self.assertEqual(2, self.count())
 
+    def test_a_finished_attempt_left_without_a_record_does_not_block_the_retry(self):
+        # #4442: an attempt whose provider stopped left its artifacts but no stage record; the next launch took its
+        # number and paused PAUSED_UNCERTAIN_STAGE with no action that could settle it.
+        run = self.start()
+        token = self.paused(run)["job_retry_token"]
+        [archived] = [p for p in (run.run_dir / "iterations").rglob("archived-*") if p.is_dir()]
+        orphan = archived.parent / archived.name.removeprefix("archived-").rsplit("-", 1)[0].replace("-01", "-02")
+        orphan.with_name(orphan.name + ".prompt.md").write_text("an earlier attempt's prompt\n")
+        orphan.with_name(orphan.name + ".jsonl").write_text(json.dumps({"type": "thread.started"}) + "\n")
+        run.env["JOB_MODE"] = "success"
+        self.finished(run.retry_job(token))
+        self.assertEqual(2, self.count())
+        state = json.loads((run.run_dir / "state.json").read_text())
+        [settled] = [r for r in state["stages"] if r.get("orphaned_attempt")]
+        self.assertTrue(settled["interrupted"])
+        self.assertFalse(orphan.with_name(orphan.name + ".jsonl").exists())
+
     def test_t4_retry_rejects_stale_source_revision(self):
         run = self.start()
         token = self.paused(run)["job_retry_token"]
@@ -796,6 +815,21 @@ class JobFailureTaskRunTests(JobHarness):
         self.assertEqual(BROKEN, (self.workspace / "calc.py").read_text())
         self.assertFalse(list(run.run_dir.rglob("*.witness.json")))
         self.assertFalse(list(run.run_dir.rglob("archived-design-check-*")))
+
+    def test_resuming_a_process_cleanup_pause_retries_the_job_instead_of_crashing(self):
+        # #4421: the resume after PAUSED_PROCESS_CLEANUP authorized the job's automatic retry,
+        # which leaves no stop_reason, and the controller then crashed on KeyError 'stop_reason'.
+        options = list(self.options)
+        options[options.index("--max-seconds") + 1] = "5000"
+        self.options = tuple(options)
+        run = self.start("deadcleanup")
+        self.assertEqual("PAUSED_PROCESS_CLEANUP", run.status()["status"])
+        self.env["JOB_MODE"] = "success"
+        view = run.resume_paused()
+        self.assertNotEqual("PAUSED_CONTROLLER_EXIT", view["status"], view)
+        self.finished(view)
+        self.assertEqual(2, self.count())
+        self.assertEqual(ORIGINAL, (self.workspace / "calc.py").read_text())
 
     def test_generic_retry_boolean_does_not_authorize_a_job(self):
         run = self.start()
