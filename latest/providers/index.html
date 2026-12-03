@@ -2506,7 +2506,7 @@
 
 
 <h1 id="providers-and-adapters">Providers and adapters<a class="headerlink" href="#providers-and-adapters" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/fd2e7fcc275437aed3abcee3bb6223b3e2725f3e/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/e54cbcba75d49212de2a462218a3c93718db8df0/README.md">← Back to README</a></p>
 <p>OpenCode is the default engine. Codex: <code>--engine codex</code>. Claude Code: <code>--engine claude</code>
 (<a href="#claude-code-provider">built in</a>). Any other tool registers with one TOML file.</p>
 <h2 id="you-do-not-need-to-choose-a-model">You do not need to choose a model<a class="headerlink" href="#you-do-not-need-to-choose-a-model" title="Permanent link">&para;</a></h2>
@@ -2973,10 +2973,13 @@ Claude Code login: no OpenCode or Codex install, no API key. It is built in
 autocode doctor --engine claude       # claude on PATH and logged in, in the agents' environment
 autocode --engine claude &quot;Add a --json flag to the export command&quot;
 </code></pre>
-<p>Default routes: Sonnet (<code>claude-sonnet-5-5</code>) drafts requirements and plans and tests, Opus
-(<code>claude-opus-5-5</code>) reviews plans, resolves and completes, Haiku (<code>claude-haiku-4-5-20251001</code>) builds;
-every role at effort <code>medium</code>. A stuck Builder's stronger attempt runs Sonnet and its checkers move
-to Opus. The usual <code>--*-model</code> and <code>--*-reasoning-effort</code> flags take these bare ids, and Fable
+<p>Default routes (owner decision 2026-12-02): Opus (<code>claude-opus-5-5</code>) gathers requirements at
+<code>medium</code>, plans at <code>high</code>, and resolves and plans each task at <code>high</code>; Sonnet (<code>claude-sonnet-5-5</code>)
+builds at <code>medium</code>. The checks go to GPT-6.2 Sol on a signed-in Codex, else to Gemini 4 Neon on a
+signed-in Antigravity CLI (<a href="../models/#checks-by-a-second-vendor">checks by a second vendor</a>). On
+Claude Code alone, Fable (<code>claude-fable-5-2</code>) reviews the plan at <code>high</code>, so Opus never reviews its own
+plan, and Opus tests at <code>medium</code> and completes at <code>high</code>. A stuck Builder's stronger attempt runs Opus
+and its checkers move to Fable. The usual <code>--*-model</code> and <code>--*-reasoning-effort</code> flags take these bare ids, and Fable
 (<code>claude-fable-5-2</code>), and the efforts <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code> and <code>max</code>.</p>
 <p><strong>How a stage runs.</strong> Each stage is one process:
 <code>python -I tools/providers/claude_stream.py … -- claude -p --output-format stream-json …</code> with the
@@ -3125,7 +3128,7 @@ ids. <code>components</code> takes <code>--provider claude</code> rather than <c
 <code>default_provider = "claude"</code> or the project's <code>engine = "claude"</code>. Claude Code loads <code>CLAUDE.md</code> files of the workspace and its ancestors, so keep a
 scenario's <code>--out</code> outside this repository. In a root cloud container, the CLI drops the two
 prohibited capabilities automatically; see <a href="#provider-process-ownership">provider process ownership</a>
-for the opt-out and failure behavior (<a href="https://github.com/charlieanna/autocode/blob/fd2e7fcc275437aed3abcee3bb6223b3e2725f3e/examples/claude-provider/CLOUD-SESSION.md">cloud sessions</a>).</p>
+for the opt-out and failure behavior (<a href="https://github.com/charlieanna/autocode/blob/e54cbcba75d49212de2a462218a3c93718db8df0/examples/claude-provider/CLOUD-SESSION.md">cloud sessions</a>).</p>
 <h2 id="antigravity-cli-provider">Antigravity CLI provider<a class="headerlink" href="#antigravity-cli-provider" title="Permanent link">&para;</a></h2>
 <p><code>--provider agy</code> runs every stage through Google's Antigravity CLI (<code>agy</code>) using your signed-in
 Antigravity account (personal Google account or Google Cloud / Gemini Enterprise SSO). No API key is
@@ -3391,7 +3394,13 @@ checks are evidence through capture receipts. It only runs single roles of anoth
 tool's run: a run on Codex alone is <code>--engine codex</code>, and <code>--provider codex</code> or
 <code>AUTOCODE_PROVIDER=codex</code> is refused. A <code>~/.config/autocode/providers/codex.toml</code> of your
 own replaces the bundled one. A new run on Claude Code or Gemini CLI with Codex signed in
-hands Codex its checks by itself (<a href="../models/#checks-by-a-second-vendor">checks by a second vendor</a>).</p>
+hands Codex its checks by itself (<a href="../models/#checks-by-a-second-vendor">checks by a second vendor</a>),
+on <code>gpt-6.2-sol</code>: the Plan Reviewer at <code>high</code>, the Tester at <code>medium</code> and the Completion
+Reviewer at <code>high</code>. The bundled config reads its model list from Codex itself
+(<code>models_command = ["codex", "debug", "models"]</code> with <code>models_format = "codex_catalog"</code>): a model
+Codex adds is accepted and one it hides or retires is refused. A config of your own may set
+<code>models_format = "codex_catalog"</code> for any command that prints that JSON catalog; the default,
+<code>lines</code>, reads one model per line.</p>
 <p>The other roles retain their routes selected by the ordinary model flags and
 OpenCode defaults. Roles derived mid-run (such as the Design Reviewer's Architect,
 Acceptance Tester, Resolver or Stuck Investigator) inherit the external
@@ -3838,13 +3847,14 @@ Kimi and MiniMax. Because one login reaches several vendors, a Builder and the
 Tester that checks it can be different model families, which is what the
 cross-model guard is for.</p>
 <h3 id="default-provider">Default provider<a class="headerlink" href="#default-provider" title="Permanent link">&para;</a></h3>
-<p>New runs use OpenCode unless you choose otherwise. When OpenCode is not
-installed and nothing chooses (no <code>--engine</code> or <code>--provider</code>, no
-<code>AUTOCODE_PROVIDER</code>, no <code>default_provider</code>, no project <code>engine</code>), a new run
-takes the first connected backend in this order: Claude Code signed in to a
-subscription, Codex signed in, Kilo with a connected account, Antigravity CLI signed in, then Gemini CLI signed in with
-Google (#2049; the order is the proposed
-"default engine" answer in #2054). The run prints <code>Engine for this run: …</code> with
+<p>When nothing chooses (no <code>--engine</code> or <code>--provider</code>, no <code>AUTOCODE_PROVIDER</code>, no
+<code>default_provider</code>, no project <code>engine</code>), a new run takes Claude Code signed in to a
+subscription, else Codex signed in, even when OpenCode is installed with accounts (owner
+decision 2026-12-02: the default stages run on Claude and ChatGPT subscriptions). Without
+either, it takes OpenCode when it is installed with an account; otherwise the first connected
+backend of Kilo with a connected account, Antigravity CLI signed in, then Gemini CLI signed in with
+Google (#2049). <code>AUTOCODE_SUBSCRIPTION_FIRST=off</code> keeps an installed OpenCode first on that
+machine (AutoCode's test suites set it). The run prints <code>Engine for this run: …</code> with
 the reason, <code>doctor</code> names the same choice in its <code>engine</code> row, and a saved run
 keeps the engine it started with. Each check is the backend's own login listing,
 as <code>autocode connections check</code> reads it; no model is called and no credential
@@ -3860,7 +3870,7 @@ use Codex.</p>
 <!-- BEGIN provider conformance matrix -->
 
 <p>Generated by <code>python tools/provider_matrix.py --write</code> from
-<a href="https://github.com/charlieanna/autocode/blob/fd2e7fcc275437aed3abcee3bb6223b3e2725f3e/tools/provider-matrix.json">tools/provider-matrix.json</a>. Do not edit by hand.
+<a href="https://github.com/charlieanna/autocode/blob/e54cbcba75d49212de2a462218a3c93718db8df0/tools/provider-matrix.json">tools/provider-matrix.json</a>. Do not edit by hand.
 A version the offline conformance suite has not been run against is
 <code>untested</code> — never guess. Run the suite with
 <code>python tools/provider_conformance.py --fake</code> (no model calls).</p>
