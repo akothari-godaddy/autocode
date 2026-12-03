@@ -2340,7 +2340,7 @@
 
 
 <h1 id="models-roles-and-escalation">Models, roles, and escalation<a class="headerlink" href="#models-roles-and-escalation" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/6f98b54f17d55009245d5c0e1f707cfe5f5f9fb4/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/32d8a82282f11267fb96c117b3dd5da93d67e18b/README.md">← Back to README</a></p>
 <h2 id="roles">Roles<a class="headerlink" href="#roles" title="Permanent link">&para;</a></h2>
 <p>Every stage of a run has a <strong>role</strong>. Role names describe responsibilities, not
 mandatory models — each role can select any provider/model from <code>opencode models</code>
@@ -2512,7 +2512,7 @@ review allowance leaves room for it (a large plan, <code>plan_review_call_limit<
 final review and the Planner never climbs. If the stronger revision is still blocked, the
 final review returns the open concerns to you as blocking questions.</p>
 <p>Two scripted scenarios check these rows end to end, through <code>autocode --status --json</code>
-(<a href="https://github.com/charlieanna/autocode/blob/6f98b54f17d55009245d5c0e1f707cfe5f5f9fb4/scenarios/README.md#catalog">catalog</a>). In <code>escalation-converts</code> the Builder's stronger
+(<a href="https://github.com/charlieanna/autocode/blob/32d8a82282f11267fb96c117b3dd5da93d67e18b/scenarios/README.md#catalog">catalog</a>). In <code>escalation-converts</code> the Builder's stronger
 attempt fixes what its ordinary attempts could not: one row, from the Builder's route to GPT-6
 Sol XHigh, one attempt with its cost, <code>passed</code>, and the run completes; <code>escalation_outcomes</code>
 stamps that attempt and the ordinary retry before it <code>passed</code> too. In <code>escalation-ladder-end</code>
@@ -2793,6 +2793,20 @@ under the status view's <code>route_assignments</code> with <code>via: stage_mod
 The level you name is exact, like a typed flag. It answers nothing and launches nothing; the run
 stays where it was. The status view's <code>stage_models</code> says whether a change can be saved now
 (<a href="../task-run/#stage-choices-for-clients">Stage choices for clients</a>).</p>
+<p>A stage can also move to another signed-in tool (#4445), for example to follow new default stage
+models in a run that started on Kilo:</p>
+<pre><code class="language-sh">autocode --run-dir RUN --stage-model builder claude:claude-sonnet-5-5 medium \
+                       --stage-model tester codex:gpt-6.2-sol high
+</code></pre>
+<p>On a run on the facade engine (any provider, or Claude Code), <code>stages list --run-dir</code> lists each
+other installed tool's models after the stage's own: an option's <code>tool</code> names its tool, and its
+<code>model</code> is what <code>MODEL</code> takes, bare on the tool the stage runs on now and <code>TOOL:MODEL</code> on any other.
+The view's <code>tools</code> lists those tools, each with a <code>stop</code> when it could not list its models, and
+each stage's <code>tool</code> names the one it runs on now. <code>TOOL:MODEL</code> saves the binding <code>--role-transport</code>
+would save at launch, after the same checks: the tool's sign-in, its listing and billing route for
+the model, and every independence rule. The assignment records the move as its <code>tool</code>, and every
+other stage keeps its tool. <code>TOOL:MODEL</code> naming the run's own tool moves a stage back. A run on the
+Codex engine keeps its own tool, and the list says so in <code>tools_stop</code>.</p>
 <h2 id="choosing-models-automatically">Choosing models automatically<a class="headerlink" href="#choosing-models-automatically" title="Permanent link">&para;</a></h2>
 <p>New CLI and <code>TaskRun.start</code> runs choose models automatically from the selected tool's
 connected accounts for every stage you have not <a href="#choosing-each-stages-model">chosen yourself</a>.
@@ -2836,7 +2850,7 @@ own backend, and each stage's record says what ran, what would be suggested and 
 turns it back on, and <code>AUTOCODE_AUTO_CHOICE=off|shadow</code> wins over the saved switch. A ledger that cannot be
 read is recorded as unavailable and never stops a launch.</p>
 <p>On 208 saved runs the rules held, and nothing was suggested: every run had used one route per stage, so
-there was no second route to compare (<a href="https://github.com/charlieanna/autocode/blob/6f98b54f17d55009245d5c0e1f707cfe5f5f9fb4/docs/bugs/2026-11-28-route-suggestion-backtest.md">the replay</a>,
+there was no second route to compare (<a href="https://github.com/charlieanna/autocode/blob/32d8a82282f11267fb96c117b3dd5da93d67e18b/docs/bugs/2026-11-28-route-suggestion-backtest.md">the replay</a>,
 <code>tools/autocode_route_backtest.py</code>).</p>
 <h3 id="ranking-your-own-models-by-measurement">Ranking your own models by measurement<a class="headerlink" href="#ranking-your-own-models-by-measurement" title="Permanent link">&para;</a></h3>
 <p>Automatic selection ranks only the models it has evidence for. Until now that was the shipped
@@ -3300,6 +3314,18 @@ way a launch with <code>--role-transport</code> would check, and the move is sav
 saves it: the job's tool, with the tool's identity, and the <code>route_assignment</code> records
 <code>tool: {from, to}</code>. Answering the job's own tool name, or no tool, keeps its tool. A
 parallel Builder and a Codex run keep their own tool.</p>
+<p>AutoCode makes that move itself first (#4465). When no other model on the stopped job's
+own tool can take it (they share the account whose quota ran out), it moves the job to the
+next signed-in tool in the owner's decided order: for a checking stage (Plan Reviewer,
+Tester, Completion Reviewer) the run's second vendors (<code>autocode_second_vendor</code>: on a
+Claude Code run Codex, then Antigravity, then Gemini CLI) and then the run's own tool; for
+any other stage the run's own tool first. It takes that tool's own default model for the
+stage, only when the tool is installed, passes the same sign-in and billing checks a launch
+runs, and keeps every independence rule, and never a tool that already ran out in this run.
+The <code>route_assignment</code> it records has <code>actor: runner</code> and <code>tool: {from, to}</code>. The question
+above is asked only when no signed-in tool can take the job; an agent relays the person's
+answer through <code>autocode agent-step answer</code> (#4466). <code>--single-model</code> and <code>--no-auto-select</code>
+keep every stage where it is.</p>
 <p>A model is refused, and the run stays paused with the question open, when a launch
 would refuse it:</p>
 <ul>

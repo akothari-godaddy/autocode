@@ -2040,7 +2040,7 @@
 
 
 <h1 id="autocode-inside-your-coding-agent">AutoCode inside your coding agent<a class="headerlink" href="#autocode-inside-your-coding-agent" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/6f98b54f17d55009245d5c0e1f707cfe5f5f9fb4/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/32d8a82282f11267fb96c117b3dd5da93d67e18b/README.md">← Back to README</a></p>
 <p>Most people already work in Claude Code, Codex or Cursor. AutoCode can run as one
 step inside that agent instead of replacing it: the agent starts an AutoCode run
 in the repository, tells you where it stands at each stop, passes on your plan
@@ -2202,6 +2202,10 @@ process, and returns at once with <code>working: true</code>. While <code>workin
 other fields describe a run still at work: there is nothing to decide yet. Read
 the status again, with a wait (<code>--wait SECONDS</code>, MCP <code>wait_seconds</code>) shorter than
 the agent's own tool time limit, until <code>working</code> is false, then act on that stop.
+<code>working</code> is also true, with no <code>needs</code>, while a controller another process started
+holds the run (the person's terminal, another client): the status view's
+<code>controller</code> names it running or its lock held, and a decision sent meanwhile is
+refused until it stops (#4446).
 For example, Cursor moves a shell command to the background after 30 seconds, so
 <code>--wait 25</code> there; Claude Code's Bash tool allows two minutes by default, so up to
 <code>--wait 100</code>. The MCP route is free of the shell's limit, and one MCP call waits at
@@ -2283,7 +2287,7 @@ claude plugin install autocode@autocode
 latest GitHub release). Both find it through the repository's <code>skills.sh.json</code> and its
 <code>examples/agent-step/skills/autocode</code> directory.</p>
 <p>The plugin adds the AutoCode skill
-(<a href="https://github.com/charlieanna/autocode/blob/6f98b54f17d55009245d5c0e1f707cfe5f5f9fb4/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
+(<a href="https://github.com/charlieanna/autocode/blob/32d8a82282f11267fb96c117b3dd5da93d67e18b/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
 Ask for AutoCode in your own words in a Git repository, for example <em>"Use AutoCode to
 add a --json flag to the report command"</em>; Claude starts the run, shows you its
 questions and plan, and passes on only your answers and approval. The agent uses AutoCode
