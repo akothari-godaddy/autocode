@@ -2528,7 +2528,7 @@
 
 
 <h1 id="providers-and-adapters">Providers and adapters<a class="headerlink" href="#providers-and-adapters" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/0a7d036624365179df01c60cfaf85a2c0a4bed59/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/d0f6a7074c647a19313506db59a90e3a9be3cc80/README.md">← Back to README</a></p>
 <p>OpenCode is the default engine. Codex: <code>--engine codex</code>. Claude Code: <code>--engine claude</code>
 (<a href="#claude-code-provider">built in</a>). Any other tool registers with one TOML file.</p>
 <h2 id="you-do-not-need-to-choose-a-model">You do not need to choose a model<a class="headerlink" href="#you-do-not-need-to-choose-a-model" title="Permanent link">&para;</a></h2>
@@ -2995,9 +2995,10 @@ Claude Code login: no OpenCode or Codex install, no API key. It is built in
 autocode doctor --engine claude       # claude on PATH and logged in, in the agents' environment
 autocode --engine claude &quot;Add a --json flag to the export command&quot;
 </code></pre>
-<p>Default routes (owner decision 2026-12-02): Opus (<code>claude-opus-5-5</code>) gathers requirements at
+<p>Default routes (owner decisions 2026-12-02, 2026-12-03): Opus (<code>claude-opus-5-5</code>) gathers requirements at
 <code>medium</code>, plans at <code>high</code>, and resolves and plans each task at <code>high</code>; Sonnet (<code>claude-sonnet-5-5</code>)
-builds at <code>medium</code>. The checks go to GPT-6.2 Sol on a signed-in Codex, else to Gemini 4 Neon on a
+builds at <code>medium</code>. The checks go to Codex (<code>gpt-6.2-astra</code> for the Plan Reviewer at <code>high</code>, <code>gpt-6.2-sol</code>
+for the Tester at <code>medium</code> and Completion Reviewer at <code>high</code>), else to Gemini 4 Neon on a
 signed-in Antigravity CLI (<a href="../models/#checks-by-a-second-vendor">checks by a second vendor</a>). On
 Claude Code alone, Fable (<code>claude-fable-5-2</code>) reviews the plan at <code>high</code>, so Opus never reviews its own
 plan, and Opus tests at <code>medium</code> and completes at <code>high</code>. A stuck Builder's stronger attempt runs Opus
@@ -3151,7 +3152,7 @@ ids. <code>components</code> takes <code>--provider claude</code> rather than <c
 <code>default_provider = "claude"</code> or the project's <code>engine = "claude"</code>. Claude Code loads <code>CLAUDE.md</code> files of the workspace and its ancestors, so keep a
 scenario's <code>--out</code> outside this repository. In a root cloud container, the CLI drops the two
 prohibited capabilities automatically; see <a href="#provider-process-ownership">provider process ownership</a>
-for the opt-out and failure behavior (<a href="https://github.com/charlieanna/autocode/blob/0a7d036624365179df01c60cfaf85a2c0a4bed59/examples/claude-provider/CLOUD-SESSION.md">cloud sessions</a>).</p>
+for the opt-out and failure behavior (<a href="https://github.com/charlieanna/autocode/blob/d0f6a7074c647a19313506db59a90e3a9be3cc80/examples/claude-provider/CLOUD-SESSION.md">cloud sessions</a>).</p>
 <h2 id="antigravity-cli-provider">Antigravity CLI provider<a class="headerlink" href="#antigravity-cli-provider" title="Permanent link">&para;</a></h2>
 <p><code>--provider agy</code> runs every stage through Google's Antigravity CLI (<code>agy</code>) using your signed-in
 Antigravity account (personal Google account or Google Cloud / Gemini Enterprise SSO). No API key is
@@ -3420,9 +3421,9 @@ checks are evidence through capture receipts. It only runs single roles of anoth
 tool's run: a run on Codex alone is <code>--engine codex</code>, and <code>--provider codex</code> or
 <code>AUTOCODE_PROVIDER=codex</code> is refused. A <code>~/.config/autocode/providers/codex.toml</code> of your
 own replaces the bundled one. A new run on Claude Code or Gemini CLI with Codex signed in
-hands Codex its checks by itself (<a href="../models/#checks-by-a-second-vendor">checks by a second vendor</a>),
-on <code>gpt-6.2-sol</code>: the Plan Reviewer at <code>high</code>, the Tester at <code>medium</code> and the Completion
-Reviewer at <code>high</code>. The bundled config reads its model list from Codex itself
+hands Codex its checks by itself (<a href="../models/#checks-by-a-second-vendor">checks by a second vendor</a>):
+<code>gpt-6.2-astra</code> for the Plan Reviewer at <code>high</code>, and <code>gpt-6.2-sol</code> for the Tester at <code>medium</code> and the
+Completion Reviewer at <code>high</code>. The bundled config reads its model list from Codex itself
 (<code>models_command = ["codex", "debug", "models"]</code> with <code>models_format = "codex_catalog"</code>): a model
 Codex adds is accepted and one it hides or retires is refused. A config of your own may set
 <code>models_format = "codex_catalog"</code> for any command that prints that JSON catalog; the default,
@@ -3907,7 +3908,7 @@ use Codex.</p>
 <!-- BEGIN provider conformance matrix -->
 
 <p>Generated by <code>python tools/provider_matrix.py --write</code> from
-<a href="https://github.com/charlieanna/autocode/blob/0a7d036624365179df01c60cfaf85a2c0a4bed59/tools/provider-matrix.json">tools/provider-matrix.json</a>. Do not edit by hand.
+<a href="https://github.com/charlieanna/autocode/blob/d0f6a7074c647a19313506db59a90e3a9be3cc80/tools/provider-matrix.json">tools/provider-matrix.json</a>. Do not edit by hand.
 A version the offline conformance suite has not been run against is
 <code>untested</code> — never guess. Run the suite with
 <code>python tools/provider_conformance.py --fake</code> (no model calls).</p>

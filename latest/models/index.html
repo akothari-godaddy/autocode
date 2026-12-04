@@ -2340,7 +2340,7 @@
 
 
 <h1 id="models-roles-and-escalation">Models, roles, and escalation<a class="headerlink" href="#models-roles-and-escalation" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/0a7d036624365179df01c60cfaf85a2c0a4bed59/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/d0f6a7074c647a19313506db59a90e3a9be3cc80/README.md">← Back to README</a></p>
 <h2 id="roles">Roles<a class="headerlink" href="#roles" title="Permanent link">&para;</a></h2>
 <p>Every stage of a run has a <strong>role</strong>. Role names describe responsibilities, not
 mandatory models — each role can select any provider/model from <code>opencode models</code>
@@ -2498,21 +2498,19 @@ Attempt 3+ or hard tasks (<code>6+</code> files or <code>sensitive-paths</code>)
 followed by the <a href="#builder-retry-policy">retry policy</a>'s cross-model stronger attempt when configured.
 No role other than the Resolver escalates onto GPT-6 Astra.</p>
 <p>The Planner has one stronger attempt of its own (<code>autocode_planner_escalation</code>, owner
-decision 2026-10-23). In an adaptive run, when the Plan Reviewer's second challenge in a
-planning cycle still has a blocking concern about the revised plan, the next revision runs
-on Claude Opus 5.5 High, or on GPT-6 Sol High when the Plan Reviewer is a Claude model. Only
+decisions 2026-10-23 and 2026-12-03). In an adaptive run, when the Plan Reviewer's first challenge
+in a planning cycle has a blocking concern, <code>revise_plan</code> climbs once to Claude Fable 5.2 Medium on
+the built-in Claude Code subscription provider (when a second vendor reviews the plan), or on
+OpenCode to Claude Opus 5.5 High or GPT-6 Sol High when the Plan Reviewer is outside that family. Only
 a blocking concern counts: schema errors, silences and output caps go through report repair
-and recovery as before. A target is used only when the run's provider serves it, the saved
-accounts permit it, it is a different model from the Planner's and it is outside the Plan
+and recovery as before. A target is used only when it outranks the Planner's current model, the
+run's provider serves it, the saved accounts permit it and it is outside the Plan
 Reviewer's family; otherwise the Planner stays. The climb is a <code>reasoning_escalations</code> row
 with trigger <code>plan_sent_back</code>, the Planner's session is rotated, and the route stays climbed
-for the rest of the run, so a run climbs at most once. A second challenge runs only when the
-review allowance leaves room for it (a large plan, <code>plan_review_call_limit</code> of 3 or more, or
-<code>0</code>, in <code>~/.config/autocode/config.toml</code>): under the default allowance of two calls the first revision goes straight to the
-final review and the Planner never climbs. If the stronger revision is still blocked, the
-final review returns the open concerns to you as blocking questions.</p>
+for the rest of the run, so a run climbs at most once. If the stronger revision is still blocked,
+the diff-locked final review returns any open user decisions as blocking questions.</p>
 <p>Two scripted scenarios check these rows end to end, through <code>autocode --status --json</code>
-(<a href="https://github.com/charlieanna/autocode/blob/0a7d036624365179df01c60cfaf85a2c0a4bed59/scenarios/README.md#catalog">catalog</a>). In <code>escalation-converts</code> the Builder's stronger
+(<a href="https://github.com/charlieanna/autocode/blob/d0f6a7074c647a19313506db59a90e3a9be3cc80/scenarios/README.md#catalog">catalog</a>). In <code>escalation-converts</code> the Builder's stronger
 attempt fixes what its ordinary attempts could not: one row, from the Builder's route to GPT-6
 Sol XHigh, one attempt with its cost, <code>passed</code>, and the run completes; <code>escalation_outcomes</code>
 stamps that attempt and the ordinary retry before it <code>passed</code> too. In <code>escalation-ladder-end</code>
@@ -2558,7 +2556,7 @@ Resolver's. Every task, whatever its kind, otherwise takes the stages above (#30
 </tr>
 <tr>
 <td><code>--engine claude</code> (or <code>--provider claude</code>)</td>
-<td>The owner's defaults (2026-12-02): <code>claude-opus-5-5</code> for Requirements (<code>medium</code>), the Planner (<code>high</code>) and the Resolver and per-task Planner (<code>high</code>); <code>claude-sonnet-5-5</code> for the Builder (<code>medium</code>). With Codex signed in, <code>gpt-6.2-sol</code> on Codex runs the Plan Reviewer (<code>high</code>), the Tester (<code>medium</code>) and the Completion Reviewer (<code>high</code>) (<a href="#checks-by-a-second-vendor">checks by a second vendor</a>); then Gemini 4 Neon on a signed-in Antigravity CLI, then Gemini CLI; with neither, <code>claude-fable-5-2</code> reviews the plan, so no model reviews its own plan, and <code>claude-opus-5-5</code> tests and completes, at the same levels (<code>tools/providers/claude.py</code>, <a href="../providers/#claude-code-provider">Claude Code provider</a>)</td>
+<td>The owner's defaults (2026-12-02, 2026-12-03): <code>claude-opus-5-5</code> for Requirements (<code>medium</code>), the Planner (<code>high</code>) and the Resolver and per-task Planner (<code>high</code>); <code>claude-sonnet-5-5</code> for the Builder (<code>medium</code>). With Codex signed in, <code>gpt-6.2-astra</code> on Codex runs the Plan Reviewer (<code>high</code>) and <code>gpt-6.2-sol</code> runs the Tester (<code>medium</code>) and Completion Reviewer (<code>high</code>) (<a href="#checks-by-a-second-vendor">checks by a second vendor</a>), and a blocked draft moves <code>revise_plan</code> to <code>claude-fable-5-2</code> (<code>medium</code>); then Gemini 4 Neon on a signed-in Antigravity CLI, then Gemini CLI; with neither, <code>claude-fable-5-2</code> reviews the plan, so no model reviews its own plan, and <code>claude-opus-5-5</code> tests and completes, at the same levels (<code>tools/providers/claude.py</code>, <a href="../providers/#claude-code-provider">Claude Code provider</a>)</td>
 </tr>
 <tr>
 <td><code>--provider kilocode</code></td>
@@ -2602,7 +2600,7 @@ are three ways to get that:</p>
 <p><strong>Sign in to a second vendor's tool; AutoCode uses it by itself.</strong> A new run on Claude
   Code, Codex, Antigravity CLI or Gemini CLI with another of them also signed in runs its Plan
   Reviewer, Tester and Completion Reviewer on the other tool, with that tool's default
-  model for each (Fable and Opus on Claude Code; <code>gpt-6.2-sol</code> on Codex;
+  model for each (Fable and Opus on Claude Code; <code>gpt-6.2-astra</code> for the Plan Reviewer and <code>gpt-6.2-sol</code> for the Tester and Completion Reviewer on Codex;
   on Antigravity CLI the strongest Gemini model your account lists, such as <code>gemini-4-neon</code>;
   on Gemini CLI the newest Pro your Google account lists, <code>gemini-2.5-pro</code> when it lists no
   newer one). A second tool never takes a final review with a model older than the one it
@@ -2610,7 +2608,7 @@ are three ways to get that:</p>
   <code>gemini-3.5-flash</code>, only the Tester moves to it, and the Plan Reviewer and Completion
   Reviewer stay on the run's own tool (the run's one line and its <code>second_vendor</code> setting say
   so, as <code>own</code>). A Claude Code run takes Codex, then Antigravity CLI, then Gemini CLI (owner
-  decision 2026-12-02: GPT-6.2 Sol checks, and without a ChatGPT login Gemini 4 Neon); an
+  decisions 2026-12-02, 2026-12-03: GPT-6.2 Astra reviews the plan and GPT-6.2 Sol tests and completes, and without a ChatGPT login Gemini 4 Neon); an
   Antigravity CLI or Gemini CLI run takes Claude Code, then Codex; a Codex run takes Claude Code,
   then Antigravity CLI, then Gemini CLI. Codex
   checks through its bundled <a href="../providers/#codex-for-one-role">provider config</a>, so it needs
@@ -2850,7 +2848,7 @@ own backend, and each stage's record says what ran, what would be suggested and 
 turns it back on, and <code>AUTOCODE_AUTO_CHOICE=off|shadow</code> wins over the saved switch. A ledger that cannot be
 read is recorded as unavailable and never stops a launch.</p>
 <p>On 208 saved runs the rules held, and nothing was suggested: every run had used one route per stage, so
-there was no second route to compare (<a href="https://github.com/charlieanna/autocode/blob/0a7d036624365179df01c60cfaf85a2c0a4bed59/docs/bugs/2026-11-28-route-suggestion-backtest.md">the replay</a>,
+there was no second route to compare (<a href="https://github.com/charlieanna/autocode/blob/d0f6a7074c647a19313506db59a90e3a9be3cc80/docs/bugs/2026-11-28-route-suggestion-backtest.md">the replay</a>,
 <code>tools/autocode_route_backtest.py</code>).</p>
 <h3 id="ranking-your-own-models-by-measurement">Ranking your own models by measurement<a class="headerlink" href="#ranking-your-own-models-by-measurement" title="Permanent link">&para;</a></h3>
 <p>Automatic selection ranks only the models it has evidence for. Until now that was the shipped

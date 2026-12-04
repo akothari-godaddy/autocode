@@ -2065,7 +2065,7 @@ has the evidence for it:</p>
 <td>How many review rounds?</td>
 <td>The runner</td>
 <td>The draft's declared milestones and the files they touch (<code>plan_size</code>)</td>
-<td>A large plan (3+ milestones or 10+ files) gets 3 review calls instead of 2, so a revision is reviewed again before the final decision.</td>
+<td>Every plan gets the 2-call review allowance (<code>review_plan</code> then <code>finalize_plan</code>), while <code>plan_size</code> (<code>small</code>, <code>medium</code>, <code>large</code>) is recorded in <code>planning_depth</code>; a cold third review invented blockers on untouched criteria (2026-12-03).</td>
 </tr>
 <tr>
 <td>Does feedback on a plan need requirements gathering?</td>
@@ -2256,7 +2256,7 @@ The decision, its reasons, the plan's size and the request's clarity are saved a
 <code>stage_decisions</code> shows the skipped planning reviews with "auto lane: the plan is small and clear". A follow-up
 keeps the run's lane; on a fast-lane run its draft skips the Plan Reviewer only when it qualifies too.</p>
 <p>The owner made the measured proof the condition for AutoCode choosing a lane: the same small catalog tasks run on
-both lanes, scored by their hidden tests (<a href="https://github.com/charlieanna/autocode/blob/0a7d036624365179df01c60cfaf85a2c0a4bed59/docs/bugs/auto-lane-paired-runs.md">paired runs</a>).</p>
+both lanes, scored by their hidden tests (<a href="https://github.com/charlieanna/autocode/blob/d0f6a7074c647a19313506db59a90e3a9be3cc80/docs/bugs/auto-lane-paired-runs.md">paired runs</a>).</p>
 <h2 id="comparing-it-with-todays-pipeline">Comparing it with today's pipeline<a class="headerlink" href="#comparing-it-with-todays-pipeline" title="Permanent link">&para;</a></h2>
 <p><code>scenarios/run.py plan-compare</code> plans each request in <code>scenarios/planning.toml</code>
 twice, once with today's pipeline and once with <code>--adaptive-planning</code>. Each run
