@@ -11,6 +11,10 @@ PR template asks for an entry here; a change without one is incomplete.
 
 ### Added
 
+- A run AutoCode ended itself resumes with `--resume-paused` once the AutoCode code or the project's files
+  changed since the end: the stage that could not finish runs again with the plan and evidence kept, and the
+  status view names that resume after an upgrade (#4328).
+
 - **A started run's stage can move to another signed-in tool (#4445).** `stages list --run-dir` offered only
   the run's own tool's models and `--role-transport` was refused once a run started, so following the new default
   stage models in a Kilo run meant dropping 18 hours of work. On a run on the facade engine the list now offers
@@ -109,6 +113,13 @@ PR template asks for an entry here; a change without one is incomplete.
 
 ### Fixed
 
+- A plain approval of the Requirements review ("approved", "yes, go ahead") starts planning, as `plan` does;
+  before, any other words ran Requirements again and asked the same review (#4301).
+- When a coding agent edits the folder while Requirements, the Planner or the Plan Reviewer reads it, the stage
+  runs again on the current folder by itself (at most three times per stage) instead of pausing
+  `PAUSED_STALE_VALIDATION` for `--abandon-stage` and `--resume-paused` (#4300).
+- A plan guard whose existing test skips on this host (a Linux-only test on a Mac) goes back to the Planner
+  before approval, instead of failing at the regression proof after the build (#4459).
 - **A durable run whose worker was lost can now be reconciled (#4380).** After the worker stopped
   mid-stage, the status view offered `--reconcile-only`, but taken through `worker launch` the action was
   refused ("--reconcile-only requires a saved run and cannot combine with other actions or settings")
