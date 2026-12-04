@@ -2040,7 +2040,7 @@
 
 
 <h1 id="autocode-inside-your-coding-agent">AutoCode inside your coding agent<a class="headerlink" href="#autocode-inside-your-coding-agent" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/1543cb287dd3af16aa17d39d22429261c249e3ae/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/25e482e458c17a27fe78eed2395677a9815604e6/README.md">← Back to README</a></p>
 <p>Most people already work in Claude Code, Codex or Cursor. AutoCode can run as one
 step inside that agent instead of replacing it: the agent starts an AutoCode run
 in the repository, tells you where it stands at each stop, passes on your plan
@@ -2290,7 +2290,7 @@ claude plugin install autocode@autocode
 latest GitHub release). Both find it through the repository's <code>skills.sh.json</code> and its
 <code>examples/agent-step/skills/autocode</code> directory.</p>
 <p>The plugin adds the AutoCode skill
-(<a href="https://github.com/charlieanna/autocode/blob/1543cb287dd3af16aa17d39d22429261c249e3ae/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
+(<a href="https://github.com/charlieanna/autocode/blob/25e482e458c17a27fe78eed2395677a9815604e6/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
 Ask for AutoCode in your own words in a Git repository, for example <em>"Use AutoCode to
 add a --json flag to the report command"</em>; Claude starts the run, shows you its
 questions and plan, and passes on only your answers and approval. The agent uses AutoCode
@@ -2335,7 +2335,10 @@ Requirements and the plan on the same branch, like the first request.
 When earlier turns in your coding session already investigated a bug or inspected
 code before calling AutoCode, <code>--context TEXT</code> or <code>--context-file PATH</code> on <code>start</code>
 and <code>follow-up</code> (MCP <code>context</code>) hands those reproduction outputs, stack traces,
-<code>path:line</code> notes and root-cause hypotheses to Requirements and the Planner
+<code>path:line</code> notes and root-cause hypotheses to Requirements and the Planner, and
+after approval to the Builder, the Tester and the Completion Reviewer (the Resolver
+through the Completion Reviewer handoff), where the approved plan wins over it; the
+acceptance-test writer and the Investigator do not receive it. It is passed
 separately from <code>brief</code>, so AutoCode saves the rediscovery without recording
 unconfirmed outer-agent hypotheses as requirements you stated.</p>
 <h2 id="mcp-server">MCP server<a class="headerlink" href="#mcp-server" title="Permanent link">&para;</a></h2>
