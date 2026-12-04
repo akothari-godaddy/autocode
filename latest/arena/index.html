@@ -2132,7 +2132,7 @@ repetitions, original limits and all-outcome reporting beside the catalogue.
 It contains no campaign results and is not an automatic runner.</p>
 <h2 id="start-with-the-included-projects">Start with the included projects<a class="headerlink" href="#start-with-the-included-projects" title="Permanent link">&para;</a></h2>
 <p>The checkout includes eight original pinned upstream bug cases in
-<a href="https://github.com/charlieanna/autocode/blob/25e482e458c17a27fe78eed2395677a9815604e6/arena/catalog.json"><code>arena/catalog.json</code></a>: three starter Python cases and five
+<a href="https://github.com/charlieanna/autocode/blob/ab57cc31c09d824852ef92e4fd9bab1bfede976c/arena/catalog.json"><code>arena/catalog.json</code></a>: three starter Python cases and five
 hard cases across Python, TypeScript and Go. A ninth declaration is a separate
 corrected TypeScript successor; it preserves the original case and results.
 Problem descriptions and self-contained oracles live under <code>arena/cases/</code>; the
@@ -2572,9 +2572,40 @@ Interrupted attempts remain <code>RUNNING</code> in the ledger and block the com
 </table>
 <p>Exit codes: PASS 0, STOPPED 2, other attempt outcomes 1; invalid requests 2.
 Reports show both false completions per attempt and per completion, with explicit
-denominators. Raw public usage is retained; dollar cost stays unknown rather than
-equating subscription tokens with an API invoice. There is no inferred human time,
-maintainer acceptance, or independently measured test coverage.</p>
+denominators. While driving an AutoCode run, Arena retains the latest public status
+view's <code>spend</code> (<code>reported_usd</code>, <code>estimated_usd</code>, <code>unlabelled_usd</code>, <code>known_usd</code>,
+<code>complete</code>), <code>usage</code>, <code>run_counts</code> and <code>delivery_timing</code> on the running row, and
+reads the public status view once more if the invocation errors or times out so
+known spend is preserved.</p>
+<p>If an Arena driver is interrupted before its final write, the row stays <code>RUNNING</code>
+(so <code>compare</code> still rejects the cohort) and <code>autocode arena reconcile ATTEMPT [--runner PATH]</code>
+reads the run's public status view and records <code>reconciliation</code> beside the row.
+Reconciling the same attempt again replaces that record idempotently without
+double-counting spend.</p>
+<p><code>autocode arena scorecard [--cohort NAME] [--markdown] [--out FILE]</code> aggregates
+every attempt in each cohort:
+- <code>spend</code> splits known totals into <code>reported_usd</code>, <code>estimated_usd</code> and
+  <code>unlabelled_usd</code> (older rows carrying a single <code>estimated_usd</code> with no basis
+  split), plus <code>unknown_attempts</code> (missing or partial spend).
+  <code>cost_per_verified_delivery_usd</code> divides all attempts' known spend by verified
+  deliveries (<code>PASS</code>), is <code>null</code> with <code>undefined_reason</code> (<code>no verified deliveries</code>
+  or <code>no known spend</code>) when undefined, and sets <code>lower_bound: true</code> whenever any
+  attempt's spend is missing or partial.
+- <code>timing</code> reads each attempt's <code>delivery_timing</code> (<code>human_wait_seconds</code>,
+  <code>active_seconds</code>, <code>verified_result_seconds</code> and <code>unknown_reasons</code>, never an
+  inferred constant; arms without a status view report human wait and active time
+  as <code>unknown</code>) and computes <code>wall_seconds_per_verified_delivery</code> across all
+  attempts so an early stop never looks like a faster delivery.
+- <code>stop_reasons</code> lists every non-<code>PASS</code> attempt's verdict and runner/observed status.</p>
+<p><code>autocode arena paired --baseline BASE --candidate CAND [--markdown] [--out FILE]</code>
+prints both cohorts side by side with sample size <code>n</code> per arm (including
+interrupted attempts), verified deliveries, provider calls, repair rounds
+(Builder rounds and report repairs), wall time, wall time per verified delivery,
+human wait and known spend. When tasks, host, toolchain, execution arm/kind,
+role models, providers, reasoning efforts or limits differ (or runtime routes
+were not observed), it exits 0 with <code>comparable: false</code> and explicit
+<code>Not comparable: ...</code> lines instead of computing deltas or ratios. The <code>compare</code>
+promotion gate is unchanged.</p>
 <p><code>--fixture</code> uses the existing greeting-only scripted Codex provider, refuses other
 engines/providers, and needs no live-spend authorization. It tests plumbing; fixture
 results cannot qualify an AutoCode version. It does not solve arbitrary OSS issues.</p>

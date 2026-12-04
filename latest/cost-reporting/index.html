@@ -2230,7 +2230,14 @@ switched on and no model is called.</p>
   never <code>state.json</code> — keeping <code>live</code> and <code>fake</code> evidence separate, summarizing stage prompt
   byte splits, two cache shares and <code>field_budget_overages</code>, and comparing against
   <a href="../efficiency-targets.json">efficiency-targets.json</a>. Unrecorded legacy fields stay <code>null</code> and
-  legacy rows without outcome/latency fields are counted under <code>not_recorded</code>.
+  legacy rows without outcome/latency fields are counted under <code>not_recorded</code>.</li>
+<li><strong>Arena cohorts and paired benchmark runs.</strong> <code>autocode arena</code> retains each attempt's public
+  status <code>spend</code> (<code>reported_usd</code>, <code>estimated_usd</code>, <code>unlabelled_usd</code>, <code>complete</code>) and
+  <code>delivery_timing</code> across progress checkpoints, timeouts and idempotent <code>arena reconcile</code>
+  reads, reports cohort cost and wall time per verified delivery in <code>arena scorecard</code> (marked a
+  lower bound when any attempt is partial or unpriced, and undefined at zero deliveries), and
+  summarizes baseline vs candidate cohorts with sample size <code>n</code> and comparability checks in
+  <code>arena paired</code> (<a href="../arena/">Arena</a>).
   Each cache share is cached input over the whole input of the same requests, counted only where the
   provider reports both: <code>first_request_cache_hit_share</code> for each attempt's first request, and
   <code>session_cache_read_share</code> over every request of the attempt. Expect the first to be low: a new stage
