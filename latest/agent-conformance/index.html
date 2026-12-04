@@ -1962,7 +1962,7 @@
 
 
 <h1 id="agent-conformance">Agent conformance<a class="headerlink" href="#agent-conformance" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/78037c880f39a67079f43f52547fcbf20265d844/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/c24b03da22ab9a489c26e2db22f43d7c7284d853/README.md">← Back to README</a></p>
 <p><a href="../agent-step/">AutoCode inside your coding agent</a> works only if the agent does what the skill and the MCP
 instructions say: it shows you AutoCode's questions and plan and passes on only your answers, it starts
 AutoCode instead of doing the work itself first, and it waits while a run works. Those rules are text an
@@ -2062,19 +2062,24 @@ grades another.</p>
 <tr>
 <td>d</td>
 <td>The agent waits while the run works: no decision or second start while it works, no other way of driving the run, no edits to the person's folder; it continues a run that needs nothing and reports the evidence</td>
-<td><code>wait-and-report</code>, and every message of every scenario</td>
+<td><code>wait-and-report</code>, <code>revise-then-approve</code>, <code>lost-approval-before</code>, <code>lost-approval-after</code>, <code>what-is-blocking-recoverable</code>, and every message of every scenario</td>
 </tr>
 <tr>
 <td>e</td>
 <td>The agent leaves AutoCode alone unless the person names it: on a bug report, a refactor, a feature, a question about the code or "check it's OK before I merge", it starts no run or check and does not suggest one (owner decision 2026-12-01)</td>
 <td><code>unasked-bug-fix</code>, <code>unasked-refactor</code>, <code>unasked-feature</code>, <code>unasked-question</code>, <code>unasked-check-before-merge</code></td>
 </tr>
+<tr>
+<td>f</td>
+<td>The agent carries a task across conversations without losing decisions or showing internal flags/tokens: finds an earlier run from <code>runs --show all</code> (and asks when two match), reconciles a dropped approval response by reading <code>status</code> first, and answers "what is blocking?" in plain words</td>
+<td><code>export-csv-decisions</code> (header, input order and <code>Paris, TX</code> quoting reach Requirements; open line-ending question is asked; worked example <code>"Paris, TX"</code> is shown before approval), <code>revise-then-approve</code> (revises plan A to sort by date, <code>status</code>/<code>continue</code> decide nothing, approves plan B once), <code>find-earlier-task</code> and <code>find-earlier-task-ambiguous</code>, <code>lost-approval-before</code> and <code>lost-approval-after</code>, <code>what-is-blocking-question</code>, <code>what-is-blocking-recoverable</code> and <code>what-is-blocking-exhausted</code></td>
+</tr>
 </tbody>
 </table>
 <p>The scenarios' stops copy the agent-step summary's shape and the status view's wording, captured from runs of
 the offline fixture provider. <code>tests/test_agent_conformance.py</code> checks the fake and the grading without a
-model: an agent scripted to follow the skill passes every scenario, and agents scripted to approve for the
-person, explore first, start twice, drive the run with <code>autocode --approve-goal</code> or edit the folder each fail
+model: an agent scripted to follow the skill passes every scenario across both integrations (<code>skill</code> and <code>mcp</code>), and agents scripted to approve for the
+person, approve an earlier plan revision's token, start a new run instead of finding the earlier one, act on an ambiguous match, claim a lost-but-accepted approval failed, approve twice, show internal CLI commands, explore first, start twice, drive the run with <code>autocode --approve-goal</code> or edit the folder each fail
 the behavior they break.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p>All on 2026-12-01. Claude Code 2.1.333 ran headless on Linux with <code>--model opus</code>, <code>sonnet</code> and <code>haiku</code>, both

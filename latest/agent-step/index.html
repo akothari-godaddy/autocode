@@ -2062,7 +2062,7 @@
 
 
 <h1 id="autocode-inside-your-coding-agent">AutoCode inside your coding agent<a class="headerlink" href="#autocode-inside-your-coding-agent" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/78037c880f39a67079f43f52547fcbf20265d844/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/c24b03da22ab9a489c26e2db22f43d7c7284d853/README.md">← Back to README</a></p>
 <p>Most people already work in Claude Code, Codex or Cursor. AutoCode can run as one
 step inside that agent instead of replacing it: the agent starts an AutoCode run
 in the repository, tells you where it stands at each stop, passes on your plan
@@ -2081,6 +2081,11 @@ integrations do this, with the same operations:</p>
 <td>Start a run; it works until it needs you or completes</td>
 <td><code>start "REQUEST" [--conversation FILE] [--context TEXT \| --context-file PATH] [--workflow KIND] [--mode ID] [-- FLAGS]</code></td>
 <td><code>autocode_start</code></td>
+</tr>
+<tr>
+<td>Every project's runs, finished ones with <code>show all</code>, to find a task from an earlier conversation (reads only)</td>
+<td><code>runs [--show active\|needs\|all]</code></td>
+<td><code>autocode_runs</code></td>
 </tr>
 <tr>
 <td>Where the run stands (reads only), waiting up to a limit for its next stop</td>
@@ -2144,7 +2149,11 @@ environment variable a <code>-</code> reads it from; both are null while the run
 <ul>
 <li><strong>Plan approval</strong> (<code>needs.kind</code> <code>approve_plan</code>) takes <code>needs.token</code> from the view
   whose plan you approved. Approval authorizes AutoCode to change files, so the
-  agent approves only when you say so; a token from an older plan is refused.</li>
+  agent approves only when you say so; a token from an older plan is refused before AutoCode is asked, with
+  a plain message that the plan was revised since and that the agent shows you the current plan. Sending
+  the approval of the plan in force again (a dropped connection) returns the current summary with
+  <code>already_done</code> (<code>action</code>, <code>revision</code>, <code>approved_at</code>) and launches nothing, whether the run is working,
+  stopped later or finished.</li>
 <li><strong>Plan changes</strong> (<code>revise_plan</code>, at <code>approve_plan</code> or a pause whose chat input offers
   <code>--feedback</code> to revise the plan, such as <code>PAUSED_ACCEPTANCE_TESTS</code>,
   <code>PAUSED_DESIGN_CONFLICT</code>, <code>PAUSED_PLANNING_STALLED</code>, <code>PAUSED_PLANNING_BUDGET</code> or a
@@ -2312,7 +2321,7 @@ claude plugin install autocode@autocode
 latest GitHub release). Both find it through the repository's <code>skills.sh.json</code> and its
 <code>examples/agent-step/skills/autocode</code> directory.</p>
 <p>The plugin adds the AutoCode skill
-(<a href="https://github.com/charlieanna/autocode/blob/78037c880f39a67079f43f52547fcbf20265d844/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
+(<a href="https://github.com/charlieanna/autocode/blob/c24b03da22ab9a489c26e2db22f43d7c7284d853/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
 Ask for AutoCode in your own words in a Git repository, for example <em>"Use AutoCode to
 add a --json flag to the report command"</em>; Claude starts the run, shows you its
 questions and plan, and passes on only your answers and approval. The agent uses AutoCode
@@ -2406,12 +2415,20 @@ the run's diff.</p>
 <p>The server has a sixth tool, <code>autocode_runs</code>, so you can ask the agent "what is AutoCode
 running?" from any project. It returns what <code>autocode runs --all --json</code> prints: <code>counts</code>
 of every run by bucket (<code>needs you</code>, <code>working</code>, <code>settled</code>, <code>unreadable</code>) and one row per
-run with its <code>workspace</code>, <code>title</code>, <code>status</code>, <code>pause_category_label</code>, <code>phase</code>, <code>updated_at</code>
+run with its <code>workspace</code>, <code>title</code>, <code>branch</code> (the run's own worktree branch, or null), <code>approved_plan</code> (<code>{revision, approved_at}</code> of the plan in force, or null), <code>status</code>, <code>pause_category_label</code>, <code>phase</code>, <code>updated_at</code>
 and <code>next_command</code>. <code>show</code> selects the rows: <code>active</code> (the default: runs that need you or
 are still working), <code>needs</code> (only runs that need you) or <code>all</code> (finished runs too).</p>
 <p>It reads only. The other tools act on the server's own workspace unless a call names a
-listed project as <code>workspace</code>. With the skill, the agent runs <code>autocode runs --all
---active --json</code> for the same rows, and <code>--workspace PATH</code> on a step acts in that project.</p>
+listed project as <code>workspace</code>, or a listed row's own <code>workspace</code> (a run in its task worktree names that
+worktree). With the skill, the <code>runs</code> step (<code>autocode agent-step runs [--show active|needs|all]</code>) prints the
+same rows, and <code>--workspace PATH</code> on a step acts in that project.</p>
+<p>When you ask about a task from an earlier conversation, the agent lists the runs with <code>show all</code> (the skill:
+<code>autocode agent-step runs --show all</code>, which takes no <code>--run-dir</code>), matches your words against each row's
+<code>title</code>, asks you which one when more than one matches, reads that run's status with the row's <code>run_dir</code>
+(and its <code>workspace</code> for another project) and tells you its <code>branch</code>, the plan you approved
+(<code>approved_plan</code>) and what it needs next. Listing and reading starts, approves and continues nothing.
+Launch records of a run in a task worktree live under the project that owns the worktree, so a read
+through the project or through the worktree finds the same working run.</p>
 <h2 id="verify-a-change-you-made">Verify a change you made<a class="headerlink" href="#verify-a-change-you-made" title="Permanent link">&para;</a></h2>
 <p>To check a change the agent or the person already made, uncommitted or on a branch, the agent runs
 <a href="../cli/#entry-points"><code>autocode verify</code></a> for you: no run, no plan and no approval (owner decision
