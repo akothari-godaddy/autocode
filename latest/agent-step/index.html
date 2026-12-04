@@ -2062,7 +2062,7 @@
 
 
 <h1 id="autocode-inside-your-coding-agent">AutoCode inside your coding agent<a class="headerlink" href="#autocode-inside-your-coding-agent" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/c24b03da22ab9a489c26e2db22f43d7c7284d853/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/20914874ce777f8f2489cd74caa5c8865c5a4b76/README.md">← Back to README</a></p>
 <p>Most people already work in Claude Code, Codex or Cursor. AutoCode can run as one
 step inside that agent instead of replacing it: the agent starts an AutoCode run
 in the repository, tells you where it stands at each stop, passes on your plan
@@ -2141,9 +2141,10 @@ proves it, the tests it replaces, scope and limits), with none of the runner's r
 directory, request ids, hashes and the contract diff that <code>autocode --show-goal</code> also prints stay
 there and in <code>status --full</code> (#4363). The agent shows you these at each stop.</p>
 <p>The summary's <code>token</code> is the token the stop's step takes, whichever the stop (<code>needs.token</code>
-for an approval, <code>needs.resolver_token</code> for an answer), and <code>token_variable</code> names the
+for an approval, <code>needs.resolver_token</code> for an answer, or <code>needs.job_retry_token</code> when a stopped
+workflow job carries <code>needs.route</code>), and <code>token_variable</code> names the
 environment variable a <code>-</code> reads it from; both are null while the run works or needs no token.
-<code>answer</code> also takes <code>QUESTION_ID=TEXT</code> and <code>--resolver-token</code>, the shape the view's
+<code>answer</code> also takes <code>QUESTION_ID=TEXT</code> and <code>--resolver-token</code> or <code>--job-retry-token</code>, the shapes the view's
 <code>next_command</code> writes; <code>approve</code> accepts either positional <code>TOKEN</code> or <code>--token TOKEN</code>
 (alias <code>--approve-goal</code>).</p>
 <ul>
@@ -2280,8 +2281,10 @@ completes (<a href="../models/#default-models">Default models</a>). The agent ke
 need no flag, and changes a stage only when the person names a model for it.</p>
 <p>A stage whose model runs out of quota during a run first moves by itself to another
 subscription model it can take (<a href="../models/#when-a-roles-quota-runs-out">When a role's quota runs out</a>).
-When AutoCode cannot move it, the run asks a <code>route-ROLE</code> question. The skill has the agent answer it
-itself, through <code>autocode agent-step answer</code>, with the first model <code>autocode stages list
+When AutoCode cannot move it, the run asks a <code>route-ROLE</code> question (at <code>answer</code>, or on
+<code>needs.route</code> of a stopped workflow job's <code>retry_job</code>). The skill has the agent answer it
+itself, through <code>autocode agent-step answer</code> (which saves the route and, at a stopped workflow
+job, retries the job under the rotated token in the background), with the first model <code>autocode stages list
 --run-dir RUN --json</code> offers on a signed-in subscription in the same order, never a model billed
 per token through an API key; when none is left, the stage waits for its quota to reset.</p>
 <h2 id="add-autocode-to-your-agents-with-setup">Add AutoCode to your agents with setup<a class="headerlink" href="#add-autocode-to-your-agents-with-setup" title="Permanent link">&para;</a></h2>
@@ -2321,7 +2324,7 @@ claude plugin install autocode@autocode
 latest GitHub release). Both find it through the repository's <code>skills.sh.json</code> and its
 <code>examples/agent-step/skills/autocode</code> directory.</p>
 <p>The plugin adds the AutoCode skill
-(<a href="https://github.com/charlieanna/autocode/blob/c24b03da22ab9a489c26e2db22f43d7c7284d853/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
+(<a href="https://github.com/charlieanna/autocode/blob/20914874ce777f8f2489cd74caa5c8865c5a4b76/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
 Ask for AutoCode in your own words in a Git repository, for example <em>"Use AutoCode to
 add a --json flag to the report command"</em>; Claude starts the run, shows you its
 questions and plan, and passes on only your answers and approval. The agent uses AutoCode
