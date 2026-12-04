@@ -1614,6 +1614,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#inside-an-autocode-stage-no-second-autocode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inside an AutoCode stage: no second AutoCode
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2019,6 +2030,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#inside-an-autocode-stage-no-second-autocode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inside an AutoCode stage: no second AutoCode
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2040,7 +2062,7 @@
 
 
 <h1 id="autocode-inside-your-coding-agent">AutoCode inside your coding agent<a class="headerlink" href="#autocode-inside-your-coding-agent" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/9f4ce1c26663d3203726ce9926bbca97059aeb86/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/981a3d264bffa6c42b5060f8705631c1f2819ca4/README.md">← Back to README</a></p>
 <p>Most people already work in Claude Code, Codex or Cursor. AutoCode can run as one
 step inside that agent instead of replacing it: the agent starts an AutoCode run
 in the repository, tells you where it stands at each stop, passes on your plan
@@ -2290,7 +2312,7 @@ claude plugin install autocode@autocode
 latest GitHub release). Both find it through the repository's <code>skills.sh.json</code> and its
 <code>examples/agent-step/skills/autocode</code> directory.</p>
 <p>The plugin adds the AutoCode skill
-(<a href="https://github.com/charlieanna/autocode/blob/9f4ce1c26663d3203726ce9926bbca97059aeb86/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
+(<a href="https://github.com/charlieanna/autocode/blob/981a3d264bffa6c42b5060f8705631c1f2819ca4/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
 Ask for AutoCode in your own words in a Git repository, for example <em>"Use AutoCode to
 add a --json flag to the report command"</em>; Claude starts the run, shows you its
 questions and plan, and passes on only your answers and approval. The agent uses AutoCode
@@ -2444,6 +2466,25 @@ and stopping after <code>escalate_to_run</code>.</p>
 <p>A longer, planned review of a change is still a review run: <code>start "Review the uncommitted change ..."
 --workflow review</code> (MCP: <code>autocode_start</code> with <code>"workflow": "review"</code>). It takes the same path as every
 task (#3010) and starts in the Review only mode, which writes nothing but <code>review/findings.json</code>.</p>
+<h2 id="inside-an-autocode-stage-no-second-autocode">Inside an AutoCode stage: no second AutoCode<a class="headerlink" href="#inside-an-autocode-stage-no-second-autocode" title="Permanent link">&para;</a></h2>
+<p>AutoCode's own stages (Requirements, Planner, Builder, Tester and the rest) run your coding agent in
+the workspace, and a stage process may hold repository instructions that ask it to run AutoCode
+itself. It cannot: every process AutoCode launches as a stage is marked with <code>AUTOCODE_STAGE</code> in
+its environment, and each start entry point checks that marker and refuses with one plain message
+before anything is written or started:</p>
+<blockquote>
+<p>AUTOCODE_STAGE is set: this process runs inside an AutoCode stage, so it refuses to start another AutoCode run or check. Reading status is still allowed; start it outside a stage.</p>
+</blockquote>
+<p>The refusal covers the bare <code>autocode</code> run (including <code>autocode resume</code> and a <code>--run-dir</code>
+continuation), <code>autocode agent-step start</code> (this skill's <code>start</code>), the MCP <code>autocode_start</code> tool,
+and <code>autocode verify</code> through the CLI, <code>autocode agent-step verify</code> and the MCP <code>autocode_verify</code>
+tool when it would start a new check: no run directory, worktree or check record appears, and the
+exit is the entry point's own refusal code (2 for the CLI and <code>autocode verify</code>, 1 for
+<code>agent-step</code>, an <code>isError</code> tool result over MCP). Reads and standalone migration stay allowed:
+<code>status</code>, <code>changes</code>, <code>evidence</code>, <code>autocode --status</code>, <code>autocode status</code>, <code>autocode explain</code>,
+<code>autocode --dry-run</code>, <code>autocode runs --json</code>, <code>autocode report-check</code>, <code>verify --check ID</code> reading
+a saved check, and standalone <code>autocode --migrate-only --run-dir RUN</code> all answer as they do outside
+a stage. A person, or your agent outside an AutoCode stage, starts the run or the check as usual.</p>
 
 
 

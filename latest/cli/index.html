@@ -974,6 +974,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Entry points">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#inside-an-autocode-stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inside an AutoCode stage
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2161,6 +2178,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Entry points">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#inside-an-autocode-stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inside an AutoCode stage
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2472,7 +2506,7 @@
 
 
 <h1 id="cli-reference">CLI reference<a class="headerlink" href="#cli-reference" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/9f4ce1c26663d3203726ce9926bbca97059aeb86/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/981a3d264bffa6c42b5060f8705631c1f2819ca4/README.md">← Back to README</a></p>
 <p>Use <code>autocode</code> for tasks and its subcommands for related work. <code>autocode --help</code>
 shows the short command overview; <code>autocode --help-all</code> lists every run option,
 and <code>autocode COMMAND --help</code> shows that command's options. This reference lists the accepted public flags, including advanced run
@@ -2584,11 +2618,11 @@ See <a href="../task-run/#worktrees-for-clients">Worktrees for clients</a>.</p>
 </tr>
 <tr>
 <td><code>autocode verify [--workspace PATH] [--base REF] [--test-command CMD] [--timeout S] [--producer TOOL] [--files PATH ...] [--goal TEXT] [--no-review] [--show CHECK_ID] [--json]</code></td>
-<td>Check a change you already made, with no plan: everything that differs from <code>--base</code> (default <code>HEAD</code>), uncommitted and untracked files included. It runs the project's tests on the base and on the change, each in a scratch copy that has the checkout's installed dependencies (<code>node_modules</code>, a virtualenv), and reports the tests the change breaks, the changed tests that fail, the tests that passed before and are now removed, renamed or skipped (<code>lost_tests</code>), whatever else the tests fail the change for (<code>other_failures</code>: a suite that exits nonzero though every test passes, a test script the change narrowed), the tests that show the change, and what it could not establish. Each of the first four is a defect; a change no test shows is a note (<code>untested</code>). Then one read-only review by another vendor's model reads the diff and those results and lists the defects the change introduces; a blocking finding counts as a defect. The reviewer is the first signed-in tool of another vendor than the one that wrote the change (<code>--producer</code>, else the calling agent when it runs the command (Codex, Antigravity CLI, Gemini CLI or Claude Code, by the environment markers each sets), else the project's <code>engine</code>); when no tool of another vendor is signed in, the first signed-in tool reviews it and the report says it is the same vendor (<code>review.same_vendor</code>), and with none signed in the review is reported as not established. <code>--files</code> limits the review to the diff of the paths you changed (a directory takes the changed files under it; a path the change does not touch is refused with exit 2, and the tests still run whole), <code>--goal</code> gives the reviewer one line of what the change is for as the requirement (more than one line is refused with exit 2), and <code>--test-cmd</code> is another name for <code>--test-command</code>. The report's <code>outcome</code> is <code>defects</code>, <code>no_defects</code> when a model reviewed the change and found no blocking defect, <code>no_defects_tests_only</code> (<code>review_ran: false</code>) when tests show the change but no model reviewed it, or <code>not_checked</code> when no test shows the change and no review ran, or when the checkout changed (or could not be read again) while it was checked. The report names the change checked (<code>change</code>: <code>base</code>, <code>snapshot</code>, the Git tree id of the working tree the check saw, <code>files</code> with each one's status and whether it is untracked, and <code>check_id</code>), the separate <code>test_outcome</code> and <code>review_outcome</code>, the <code>gaps</code> the check could not close even with no defect, and <code>next</code> (<code>fix_and_reverify</code> with <code>files</code>, <code>ranges</code> and <code>command</code>, <code>escalate_to_run</code> after two failed re-checks, or <code>none</code>). <code>--show CHECK_ID</code> prints a saved check again without running anything. It changes nothing in your folder except its evidence under <code>.autocode/verify/</code> (kept out of <code>git status</code> via local <code>info/exclude</code>). Fixing what it finds is a new task.</td>
+<td>Check a change you already made, with no plan: everything that differs from <code>--base</code> (default <code>HEAD</code>), uncommitted and untracked files included. It runs the project's tests on the base and on the change, each in a scratch copy that has the checkout's installed dependencies (<code>node_modules</code>, a virtualenv), and reports the tests the change breaks, the changed tests that fail, the tests that passed before and are now removed, renamed or skipped (<code>lost_tests</code>), whatever else the tests fail the change for (<code>other_failures</code>: a suite that exits nonzero though every test passes, a test script the change narrowed), the tests that show the change, and what it could not establish. Each of the first four is a defect; a change no test shows is a note (<code>untested</code>). Then one read-only review by another vendor's model reads the diff and those results and lists the defects the change introduces; a blocking finding counts as a defect. The reviewer is the first signed-in tool of another vendor than the one that wrote the change (<code>--producer</code>, else the calling agent when it runs the command (Codex, Antigravity CLI, Gemini CLI or Claude Code, by the environment markers each sets), else the project's <code>engine</code>); when no tool of another vendor is signed in, the first signed-in tool reviews it and the report says it is the same vendor (<code>review.same_vendor</code>), and with none signed in the review is reported as not established. <code>--files</code> limits the review to the diff of the paths you changed (a directory takes the changed files under it; a path the change does not touch is refused with exit 2, and the tests still run whole), <code>--goal</code> gives the reviewer one line of what the change is for as the requirement (more than one line is refused with exit 2), and <code>--test-cmd</code> is another name for <code>--test-command</code>. The report's <code>outcome</code> is <code>defects</code>, <code>no_defects</code> when a model reviewed the change and found no blocking defect, <code>no_defects_tests_only</code> (<code>review_ran: false</code>) when tests show the change but no model reviewed it, or <code>not_checked</code> when no test shows the change and no review ran, or when the checkout changed (or could not be read again) while it was checked. The report names the change checked (<code>change</code>: <code>base</code>, <code>snapshot</code>, the Git tree id of the working tree the check saw, <code>files</code> with each one's status and whether it is untracked, and <code>check_id</code>), the separate <code>test_outcome</code> and <code>review_outcome</code>, the <code>gaps</code> the check could not close even with no defect, and <code>next</code> (<code>fix_and_reverify</code> with <code>files</code>, <code>ranges</code> and <code>command</code>, <code>escalate_to_run</code> after two failed re-checks, or <code>none</code>). <code>--show CHECK_ID</code> prints a saved check again without running anything. It changes nothing in your folder except its evidence under <code>.autocode/verify/</code> (kept out of <code>git status</code> via local <code>info/exclude</code>). Fixing what it finds is a new task. Inside an AutoCode stage (<code>AUTOCODE_STAGE</code> set), starting a check is refused before anything runs while <code>--show</code> stays allowed (see <a href="#inside-an-autocode-stage">Inside an AutoCode stage</a>).</td>
 </tr>
 <tr>
 <td><code>autocode simplify [--workspace PATH] [--base REF] [--files PATH ...] [--test-command CMD \| --test-cmd CMD] [--goal TEXT] [--producer TOOL] [--timeout S] [--apply] [--json]</code></td>
-<td>Hand a change you already made to a model of another vendor for one cleanup pass, with no plan: the change is read as <code>verify</code> reads it (everything that differs from <code>--base</code>, default <code>HEAD</code>), and the scope is <code>--files</code>, default the changed source files. The project's tests must pass on the change in a scratch copy first (<code>tests_not_green</code> or <code>no_test_command</code>, exit 20, and no model call). One write-enabled model call then edits that copy, and the edit is kept only when the same tests pass, every file it changed is in scope, the scope's non-blank lines went down and its complexity count (decision keywords and operators) did not go up; otherwise the status is <code>no_safe_simplification</code> with a reason (<code>tests_failed</code>, <code>out_of_scope</code>, <code>not_smaller</code>, <code>more_complex</code>, <code>no_edit</code> or <code>model_failed</code>). A <code>simplified</code> report carries the diff, lines and complexity before and after, the reviewer and <code>modified_files</code>, and saves <code>.autocode/simplify/&lt;stamp&gt;/simplification.patch</code>; <code>apply.command</code> is the <code>git apply</code> of it. Without <code>--apply</code> nothing in your folder changes but that evidence (<code>next.action</code> <code>none</code>). With <code>--apply</code>, if every scoped file is still as the baseline copied it, the files are written and the report gives <code>undo.tree</code>, <code>undo.command</code> (<code>git restore --source=&lt;tree&gt; --worktree -- &lt;files&gt;</code>) and <code>next</code> (<code>reload_files</code> with <code>files</code>).</td>
+<td>Hand a change you already made to a model of another vendor for one cleanup pass, with no plan: the change is read as <code>verify</code> reads it (everything that differs from <code>--base</code>, default <code>HEAD</code>), and the scope is <code>--files</code>, default the changed source files. The project's tests must pass on the change in a scratch copy first (<code>tests_not_green</code> or <code>no_test_command</code>, exit 20, and no model call). One write-enabled model call then edits that copy, and the edit is kept only when the same tests pass, every file it changed is in scope, the scope's non-blank lines went down and its complexity count (decision keywords and operators) did not go up; otherwise the status is <code>no_safe_simplification</code> with a reason (<code>tests_failed</code>, <code>out_of_scope</code>, <code>not_smaller</code>, <code>more_complex</code>, <code>no_edit</code> or <code>model_failed</code>). A <code>simplified</code> report carries the diff, lines and complexity before and after, the reviewer and <code>modified_files</code>, and saves <code>.autocode/simplify/&lt;stamp&gt;/simplification.patch</code>; <code>apply.command</code> is the <code>git apply</code> of it. Without <code>--apply</code> nothing in your folder changes but that evidence (<code>next.action</code> <code>none</code>). With <code>--apply</code>, if every scoped file is still as the baseline copied it, the files are written and the report gives <code>undo.tree</code>, <code>undo.command</code> (<code>git restore --source=&lt;tree&gt; --worktree -- &lt;files&gt;</code>) and <code>next</code> (<code>reload_files</code> with <code>files</code>). Inside an AutoCode stage (<code>AUTOCODE_STAGE</code> set) it is refused before anything runs (see <a href="#inside-an-autocode-stage">Inside an AutoCode stage</a>).</td>
 </tr>
 <tr>
 <td><code>autocode capture --output FILE -- COMMAND</code></td>
@@ -2712,11 +2746,11 @@ See <a href="../task-run/#worktrees-for-clients">Worktrees for clients</a>.</p>
 </tr>
 <tr>
 <td><code>autocode agent-step start\|status\|approve\|revise\|answer\|follow-up\|continue\|pause\|resume\|changes\|pr\|evidence\|verify</code></td>
-<td>Drive a run from another coding agent (the Claude Code plugin's skill runs it): start a run in the person's run mode, on a worktree and branch of its own, read where it stands, pass on the person's plan approval, plan changes, answers or follow-up, pause a working run or resume one the person paused, show the run's diff, open or update a finished run's pull request, print the completed run's evidence, and check a change already made with <code>autocode verify</code> in the background (<code>verify</code>, with <code>--files</code> and <code>--goal</code>, read again by <code>--check ID</code>). Each step prints one JSON summary; engine and model flags for a new run follow <code>--</code> on <code>start</code>. See <a href="../agent-step/">AutoCode inside your coding agent</a>.</td>
+<td>Drive a run from another coding agent (the Claude Code plugin's skill runs it): start a run in the person's run mode, on a worktree and branch of its own, read where it stands, pass on the person's plan approval, plan changes, answers or follow-up, pause a working run or resume one the person paused, show the run's diff, open or update a finished run's pull request, print the completed run's evidence, and check a change already made with <code>autocode verify</code> in the background (<code>verify</code>, with <code>--files</code> and <code>--goal</code>, read again by <code>--check ID</code>). Each step prints one JSON summary; engine and model flags for a new run follow <code>--</code> on <code>start</code>. Inside an AutoCode stage (<code>AUTOCODE_STAGE</code> set), <code>start</code> and a new <code>verify</code> are refused with the shared plain message (see <a href="#inside-an-autocode-stage">Inside an AutoCode stage</a>). See <a href="../agent-step/">AutoCode inside your coding agent</a>.</td>
 </tr>
 <tr>
 <td><code>autocode mcp [--workspace PATH] [-- FLAGS]</code></td>
-<td>Serve the same steps as MCP tools over stdio, for Codex, Claude Code or Claude Desktop, in that workspace or, by a call's <code>workspace</code>, any other project the person has run AutoCode in, with a read-only <code>autocode_runs</code> tool that lists every project's runs and an <code>autocode_verify</code> tool that checks a change already made; <code>FLAGS</code> are the engine, model and budget flags for runs it starts. See <a href="../agent-step/#mcp-server">MCP server</a>.</td>
+<td>Serve the same steps as MCP tools over stdio, for Codex, Claude Code or Claude Desktop, in that workspace or, by a call's <code>workspace</code>, any other project the person has run AutoCode in, with a read-only <code>autocode_runs</code> tool that lists every project's runs and an <code>autocode_verify</code> tool that checks a change already made; <code>FLAGS</code> are the engine, model and budget flags for runs it starts. Inside an AutoCode stage (<code>AUTOCODE_STAGE</code> set), <code>autocode_start</code> and a new <code>autocode_verify</code> return that refusal as an <code>isError</code> result (see <a href="#inside-an-autocode-stage">Inside an AutoCode stage</a>). See <a href="../agent-step/#mcp-server">MCP server</a>.</td>
 </tr>
 <tr>
 <td><code>autocode usage [list\|report\|quota\|scoreboard\|stats] [--workspace PATH] [--since DATE] [--all] [--json]</code></td>
@@ -2724,6 +2758,24 @@ See <a href="../task-run/#worktrees-for-clients">Worktrees for clients</a>.</p>
 </tr>
 </tbody>
 </table>
+<h3 id="inside-an-autocode-stage">Inside an AutoCode stage<a class="headerlink" href="#inside-an-autocode-stage" title="Permanent link">&para;</a></h3>
+<p>AutoCode's own stages run coding agents in your workspace, and a stage process may hold repository
+instructions that ask it to run AutoCode itself. It cannot: every process AutoCode launches as a
+stage is marked with <code>AUTOCODE_STAGE</code> in its environment, and each start entry point checks that
+marker and refuses with one plain message before anything is written or started:</p>
+<blockquote>
+<p>AUTOCODE_STAGE is set: this process runs inside an AutoCode stage, so it refuses to start another AutoCode run or check. Reading status is still allowed; start it outside a stage.</p>
+</blockquote>
+<p>Refused inside a stage: the bare <code>autocode</code> run (including <code>autocode resume</code> and a <code>--run-dir</code>
+continuation), <code>autocode agent-step start</code>, the MCP <code>autocode_start</code> tool, <code>autocode simplify</code>, and <code>autocode verify</code>
+through the CLI, <code>autocode agent-step verify</code> and the MCP <code>autocode_verify</code> tool when it starts a
+new check - each exits with its own refusal code (2 for the CLI, <code>autocode verify</code> and <code>autocode simplify</code>, 1 for
+<code>agent-step</code>, an <code>isError</code> tool result for MCP) and creates no run directory, worktree or check
+record. Reading a run's status and standalone migration stay allowed: <code>autocode --status</code>,
+<code>autocode status</code>, <code>autocode explain</code>, <code>autocode --dry-run</code>, <code>autocode runs --json</code>,
+<code>autocode report-check</code>, <code>autocode verify --show ID</code>, <code>autocode agent-step verify --check ID</code> (reading a saved check) and
+standalone <code>autocode --migrate-only --run-dir RUN</code> answer as they do outside a stage. Start the run
+or the check from your terminal or coding agent, outside the stage.</p>
 <p>When working on AutoCode itself, the launcher on <code>PATH</code> may use an older installed
 package. Run <code>autocode doctor --workspace /path/to/autocode --json</code> to compare its
 application payload with a verified AutoCode checkout. The <code>install-drift</code> warning
@@ -2753,7 +2805,7 @@ they do not represent charges.</p>
 and keeps every output inside its new directory. To choose where it goes, use
 <code>autocode demo --directory /path/to/new-demo</code>; the directory must not exist.
 Remove that directory after inspection. Fake-provider evidence demonstrates the
-workflow and is separate from the <a href="https://github.com/charlieanna/autocode/blob/9f4ce1c26663d3203726ce9926bbca97059aeb86/RELIABILITY.md">real-model reliability results</a>.</p>
+workflow and is separate from the <a href="https://github.com/charlieanna/autocode/blob/981a3d264bffa6c42b5060f8705631c1f2819ca4/RELIABILITY.md">real-model reliability results</a>.</p>
 <h2 id="common-flags">Common flags<a class="headerlink" href="#common-flags" title="Permanent link">&para;</a></h2>
 <h3 id="supplying-a-brief">Supplying a brief<a class="headerlink" href="#supplying-a-brief" title="Permanent link">&para;</a></h3>
 <table>
@@ -3405,7 +3457,7 @@ changes. Select the exact displayed choice with the normal <code>--answer</code>
 the runner applies that choice's settings and records their old/new values.
 Declining changes no timeout. These decisions preserve the approved goal and
 elapsed run budget. Legacy prose-only consent changes no runner setting; see
-<a href="https://github.com/charlieanna/autocode/blob/9f4ce1c26663d3203726ce9926bbca97059aeb86/docs/bugs/permission-timeout-consent.md">timeout permission payloads</a>.</p>
+<a href="https://github.com/charlieanna/autocode/blob/981a3d264bffa6c42b5060f8705631c1f2819ca4/docs/bugs/permission-timeout-consent.md">timeout permission payloads</a>.</p>
 <p>An accepted parallel <code>--retry-builder</code> copies the run's saved operator tool,
 stage and milestone bounds (<code>--max-tool-seconds</code>, <code>--max-stage-seconds</code>,
 <code>--max-milestone-seconds</code>) to only those members. Save these limits separately
@@ -4606,7 +4658,7 @@ repair calls counted separately), and the code changes against the task's base c
 including new untracked files, plus a summary of the run's always-on <a href="../execution/#activity-log">activity log</a>.
 <code>--out</code> saves <code>analysis.md</code>, the full <code>changes.diff</code> and a copy of <code>activity.jsonl</code>.</p>
 <p>To lock a Claude Code agent to it, launch the agent from a copy of
-<a href="https://github.com/charlieanna/autocode/blob/9f4ce1c26663d3203726ce9926bbca97059aeb86/examples/agent-operator"><code>examples/agent-operator</code></a>: its <code>.claude/settings.json</code>
+<a href="https://github.com/charlieanna/autocode/blob/981a3d264bffa6c42b5060f8705631c1f2819ca4/examples/agent-operator"><code>examples/agent-operator</code></a>: its <code>.claude/settings.json</code>
 allows only <code>autocode unattended</code> and read-only tools, denies edits and other
 AutoCode or provider commands, and uses <code>dontAsk</code> so anything else is refused
 without a prompt. Its <code>CLAUDE.md</code> has the agent report stops verbatim and, after completion,
