@@ -295,7 +295,7 @@ def judge_regression(
                     + ", ".join(sorted(failed)[:20])
                 )
         return
-    if on_candidate.get("results_expected"):
+    if on_candidate.get("results_expected") or candidate is not None:
         if candidate is None:
             if on_candidate["exit_code"] == 0:
                 unverified.append(
@@ -367,6 +367,24 @@ def judge_regression(
                 proof["pass_to_pass"] = []
                 proof["not_run_on_base"] = names
                 return
+            if (
+                new_behavior
+                and not preserve_only
+                and clean_candidate
+                and seam_names
+                and on_base["exit_code"] not in (0, None)
+            ):
+                added = sorted(seam_names(on_base))
+                before = python_test_aliases(base_suite_passed() if base_suite_passed else ())
+                loaded = sorted(name for name in passed - before if changed_tests is None or changed_tests(name))
+                if added and loaded:
+                    proof.update(fail_to_pass=loaded, pass_to_pass=sorted(passed & before), not_run_on_base=loaded)
+                    notes.append(
+                        "Not run on the base: the new tests import "
+                        + ", ".join(added[:5])
+                        + ", which only the change adds, so they could not load there; they pass with the change."
+                    )
+                    return
             # unittest given a file that cannot be imported names no test either.
             if passed and on_base["exit_code"] not in (0, None) and reloaded and reloaded():
                 names = sorted(passed)
