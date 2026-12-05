@@ -2062,7 +2062,7 @@
 
 
 <h1 id="autocode-inside-your-coding-agent">AutoCode inside your coding agent<a class="headerlink" href="#autocode-inside-your-coding-agent" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/84d62a79c34729367f74c4f100aa8f46bc207523/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/347a93e25c9838ae1cc06c312ede9bb028297e70/README.md">← Back to README</a></p>
 <p>Most people already work in Claude Code, Codex or Cursor. AutoCode can run as one
 step inside that agent instead of replacing it: the agent starts an AutoCode run
 in the repository, tells you where it stands at each stop, passes on your plan
@@ -2289,7 +2289,7 @@ job, retries the job under the rotated token in the background), with the first 
 per token through an API key; when none is left, the stage waits for its quota to reset.</p>
 <h2 id="add-autocode-to-your-agents-with-setup">Add AutoCode to your agents with setup<a class="headerlink" href="#add-autocode-to-your-agents-with-setup" title="Permanent link">&para;</a></h2>
 <p><code>autocode setup</code> does this once for every coding agent it finds. In a terminal it lists
-Claude Code, Codex and Cursor where it finds them, says whether each already has
+Claude Code, Codex, Antigravity and Cursor where it finds them, says whether each already has
 AutoCode, then lists every change it would make and asks once before making any:</p>
 <ul>
 <li><strong>Claude Code:</strong> the skill in <code>~/.claude/skills/autocode</code> (<code>$CLAUDE_CONFIG_DIR/skills</code>
@@ -2297,6 +2297,10 @@ AutoCode, then lists every change it would make and asks once before making any:
   at user scope, through Claude Code's own <code>claude mcp add --scope user autocode -- autocode mcp</code>.</li>
 <li><strong>Codex:</strong> the skill in <code>~/.agents/skills/autocode</code>, the user skills folder Codex and other
   agents read, and the MCP server, through <code>codex mcp add autocode -- autocode mcp</code>.</li>
+<li><strong>Antigravity:</strong> the skill in <code>~/.gemini/config/skills/autocode</code> (nothing when an <code>autocode</code>
+  plugin in <code>~/.gemini/config/plugins</code> already carries it), and the MCP server in
+  <code>~/.gemini/config/mcp_config.json</code>, through <code>agy mcp add autocode -- autocode mcp</code> when <code>agy</code>
+  is on <code>PATH</code> or merged directly otherwise.</li>
 <li><strong>Cursor:</strong> the MCP server in <code>~/.cursor/mcp.json</code>, keeping every other entry there. A file
   that is not a JSON object is reported and left as it is.</li>
 </ul>
@@ -2324,7 +2328,7 @@ claude plugin install autocode@autocode
 latest GitHub release). Both find it through the repository's <code>skills.sh.json</code> and its
 <code>examples/agent-step/skills/autocode</code> directory.</p>
 <p>The plugin adds the AutoCode skill
-(<a href="https://github.com/charlieanna/autocode/blob/84d62a79c34729367f74c4f100aa8f46bc207523/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
+(<a href="https://github.com/charlieanna/autocode/blob/347a93e25c9838ae1cc06c312ede9bb028297e70/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
 Ask for AutoCode in your own words in a Git repository, for example <em>"Use AutoCode to
 add a --json flag to the report command"</em>; Claude starts the run, shows you its
 questions and plan, and passes on only your answers and approval. The agent uses AutoCode
