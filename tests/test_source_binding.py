@@ -47,7 +47,7 @@ class SourceBindingTests(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)
 
-    def probe(self, framework, command, *, env=None):
+    def probe(self, framework, command, *, env=None, timeout=90):
         request = self.base / "request.json"
         capture = self.base / "capture.json"
         request.write_text(
@@ -73,7 +73,7 @@ class SourceBindingTests(unittest.TestCase):
             env=environment,
             capture_output=True,
             text=True,
-            timeout=90,
+            timeout=timeout,
         )
         self.assertEqual(0, completed.returncode, completed.stderr)
         result = json.loads(capture.read_text())
@@ -219,6 +219,83 @@ class SourceBindingTests(unittest.TestCase):
         unsafe = self.probe("go", "go test ./...", env={"GOFLAGS": "-overlay=/tmp/overlay"})
         self.assertEqual(source_binding.UNOBSERVED, unsafe["status"], unsafe)
         self.assertIn("GOFLAGS", unsafe["reason"])
+
+    @unittest.skipUnless(shutil.which("go"), "Go is not installed")
+    def test_a_large_go_module_is_observed_whole_and_a_late_escape_is_still_seen(self):
+        # A Go service of 1,400 files and 19 MB failed every proof on the probe's size bound (#4560).
+        files = {"go.mod": "module example.test/fixture\n\ngo 1.21\n"}
+        for package in range(12):
+            for index in range(100):
+                files[f"p{package:02d}/f{index:03d}.go"] = f"package p{package:02d}\n\nconst C{index} = {index}\n"
+        files["p11/zz_generated.go"] = "package p11\n\nconst Big = `" + "x" * (3 * 1024 * 1024) + "`\n"
+        files["p11/app_test.go"] = "package p11\n"
+        self.write(self.tree, files)
+        large = self.probe("go", "go test ./...")
+        self.assertEqual("established", large["status"], large.get("reason"))
+        self.write(self.tree, {"p11/zz_late_test.go": f"package p11\n\nconst live = {str(self.workspace)!r}\n"})
+        leaked = self.probe("go", "go test ./...")
+        self.assertEqual("unverified", leaked["status"], leaked.get("reason"))
+        self.assertIn("live workspace", leaked["reason"])
+
+    @unittest.skipUnless(shutil.which("node"), "Node is not installed")
+    def test_a_node_project_with_more_than_a_thousand_test_files_is_observed(self):
+        files = {"package.json": json.dumps({"name": "fixture"}), "index.js": "module.exports = 1;\n"}
+        for index in range(1100):
+            files[f"test/t{index:04d}.test.js"] = "const test = require('node:test');\nrequire('../index.js');\n"
+        self.write(self.tree, files)
+        result = self.probe("node", "node --test")
+        self.assertEqual("established", result["status"], result.get("reason"))
+
+    @unittest.skipUnless(shutil.which("node"), "Node is not installed")
+    def test_a_node_project_past_the_command_line_argument_limit_is_observed(self):
+        prefix = (
+            "packages/workspace-member-verification-suite-alpha-component/"
+            "subpackage-core-verification-service/tests/unit"
+        )
+        files = {"package.json": json.dumps({"name": "fixture"}), "index.js": "module.exports = 1;\n"}
+        for index in range(7000):
+            files[f"{prefix}/t{index:04d}.test.js"] = "const test = require('node:test');\n"
+        self.write(self.tree, files)
+        self.assertGreater(len(json.dumps(source_probe._node_files(self.tree, []))), 1_120_000)
+        result = self.probe("node", "node --test")
+        self.assertEqual("established", result["status"], result.get("reason"))
+        self.write(self.tree, {f"{prefix}/zz_late.test.js": f"const live = {str(self.workspace)!r};\n"})
+        leaked = self.probe("node", "node --test")
+        self.assertEqual("unverified", leaked["status"], leaked.get("reason"))
+        self.assertIn("live workspace", leaked["reason"])
+
+    def test_a_python_project_with_more_than_a_thousand_test_modules_is_observed(self):
+        files = {"app.py": "VALUE = 1\n"}
+        for index in range(1100):
+            files[f"tests/test_m{index:04d}.py"] = "import unittest\nimport app\n"
+        self.write(self.tree, files)
+        result = self.probe("unittest", f"{sys.executable} -m unittest discover -s tests -t . -v")
+        self.assertEqual("established", result["status"], result.get("reason"))
+
+    def test_a_test_module_that_edits_sys_path_and_is_imported_back_is_observed_once(self):
+        # Without the old file bound, each pass through the cycle repeated the module's own insert, so the
+        # observer never saw the same context again and ran until the probe's time limit.
+        insert = "import os\nimport sys\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\n"
+        self.write(
+            self.tree,
+            {
+                "tests/test_cycle.py": insert + "import helper\nimport unittest\n",
+                "tests/helper.py": "import test_cycle\n",
+            },
+        )
+        result = self.probe("unittest", f"{sys.executable} -m unittest discover -s tests -t . -v", timeout=20)
+        self.assertEqual("established", result["status"], result.get("reason"))
+        self.assertIn(str(self.tree / "tests/helper.py"), {row["path"] for row in result["observations"]})
+
+    def test_a_capture_larger_than_the_old_bound_is_kept_whole(self):
+        capture = self.base / "large-capture.json"
+        rows = [
+            {"kind": "go_package", "path": str(self.tree / f"pkg{index}"), "role": "source"} for index in range(40000)
+        ]
+        source_probe._write(capture, {"observations": rows, "errors": []})
+        value, _ = source_binding._capture(capture)
+        self.assertEqual([], value["errors"])
+        self.assertEqual(len(rows), len(value["observations"]))
 
     @unittest.skipUnless(shutil.which("go"), "Go is not installed")
     def test_a_completed_linked_producer_is_admitted_by_run_and_rechecked_before_reuse(self):
