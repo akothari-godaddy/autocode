@@ -2287,16 +2287,22 @@ and custom test-program arguments retain the normal test-result requirement.
 Submitting an empty-selector command as a regression or suite still cannot
 satisfy that proof: it must execute named tests.</p>
 <p>The identifier right after <code>test:</code> or <code>guard:</code> is the one the runner proves; an
-explanation may follow after <code>—</code> or in parentheses. Without one, the test is
+explanation may follow after <code>—</code>, in parentheses or after <code>;</code> (a semicolon before
+another test name is a list, which keeps the fallback). Without one, the test is
 named after the criterion ID (<code>test_c1_...</code>; Go's <code>TestC1...</code> matches it).</p>
 <p>Use a bare Python test name, such as <code>test_health</code>, after <code>test:</code> or <code>guard:</code>.
 Qualified selectors such as <code>tests.test_health.HealthTests.test_health</code>, including
 those inside paired Markdown backticks, are not supported as proof declarations:
 a new draft, or a saved draft at approval, is refused before building. No module,
 class or method is inferred from a suffix.
-Supported Go test/subtest names and annotations remain valid. Prose,
-placeholders and declarations naming multiple tests retain the criterion-ID
-fallback; they do not bind a qualified selector. An already approved proof is
+Supported Go test/subtest names and annotations remain valid. A name is
+declared as the runner reports it: a Go subtest path keeps every character Go
+keeps (<code>TestUnlock/removes_lock,_then_hold</code>, <code>TestParse/#00</code>,
+<code>TestParse/size=10</code>), since Go only replaces whitespace with <code>_</code>, and a
+parametrized Python case may be named by its id (<code>test_add[1-2]</code>). Prose,
+placeholders, a trailing sentence punctuation mark and declarations naming
+multiple tests retain the criterion-ID fallback; they do not bind a qualified
+selector. An already approved proof is
 not rewritten; changing it needs a goal edit and approval of the new exact plan.</p>
 <p>When the user's brief asks for Go tests by name ("add Go tests
 <code>TestFixedReturnsTwo</code> and <code>TestFixedPreservesCrash</code>"), the plan declares those
