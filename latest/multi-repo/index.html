@@ -1984,7 +1984,7 @@
 
 
 <h1 id="work-that-spans-several-repositories">Work that spans several repositories<a class="headerlink" href="#work-that-spans-several-repositories" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/20b6a9252564f4d7d019518952a78c894963198f/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/1f8c2775bbb95a98541ff89ca590961dfa3fc379/README.md">← Back to README</a></p>
 <p>One AutoCode run changes one repository. Its workspace is one Git tree. The
 checkpoints, diffs, protected tests and the Builder's declared changes are all
 bounded to that tree, and a Builder write outside it is treated as a fault.</p>
@@ -2117,6 +2117,19 @@ the existing participant gates still govern continuation.</p>
   run's plan and one set token, and <code>autocode changeset approve</code> approves them all at
   once. A plan that changes in any run withdraws the token
   (<a href="../task-run/#approving-the-set">Approving the set</a>).</li>
+<li><strong>A consumer may build against its linked producer.</strong> Until the producer is released, the
+  consumer's plan may point at the producer's checkout (a Go <code>replace</code>, an npm <code>file:</code> dependency,
+  an editable install). The consumer's proof then loads that checkout, outside the copy it checks.
+  It is admitted when the producer's run is <code>TASK_COMPLETE</code> and its checkout still holds exactly the
+  source its own checks passed on (the status view's <code>verification.source_revision</code>); the proof
+  records the producer, its run and that revision (<code>tools/autocode_linked_inputs.py</code>, #4561). Any
+  other source outside the copy, and any test or root in the producer's checkout, is still held.
+  Finish the producer's run before the consumer's proof runs.</li>
+<li><strong>Each linked run's stages know the others.</strong> Every stage of a run in a manual change set is
+  given the set's other runs: what each owns, its checkout and whether it is complete and unchanged
+  since its own checks (<code>changeset_member</code>, <code>tools/autocode_changeset_context.py</code>). They plan only
+  their own part against the shared contract and do not ask you which version supplies a peer's
+  part or whether to wait for it (#4561).</li>
 <li><strong>You can check the linked runs together.</strong> Name an integration command, such as the
   consumer's tests against the producer's checkout, with <code>autocode changeset check-command</code>.
   <code>autocode changeset verify</code> runs it once every run is complete. Its evidence identifies the
@@ -2290,7 +2303,7 @@ discover an arbitrary service dependency.</p>
 <p>These are focused regressions, not one live, end-to-end multi-service production
 trial. Bounded live Kilo MiMo/GLM TUI attempts on 2026-10-27 discovered all three
 fixture repositories but stopped on planning/report validation before builds,
-joint testing or real PR publication. See the <a href="https://github.com/charlieanna/autocode/blob/20b6a9252564f4d7d019518952a78c894963198f/docs/bugs/2181-live-tui-coordination.md#final-bounded-result-2026-10-27">retained qualification evidence</a>
+joint testing or real PR publication. See the <a href="https://github.com/charlieanna/autocode/blob/1f8c2775bbb95a98541ff89ca590961dfa3fc379/docs/bugs/2181-live-tui-coordination.md#final-bounded-result-2026-10-27">retained qualification evidence</a>
 and <a href="https://github.com/charlieanna/autocode/issues/2208">remaining convergence issue #2208</a>.
 Live end-to-end delivery is not yet verified. The current implementation also has these limits:</p>
 <ul>
