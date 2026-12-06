@@ -164,6 +164,7 @@ PR template asks for an entry here; a change without one is incomplete.
   `PAUSED_STALE_VALIDATION` for `--abandon-stage` and `--resume-paused` (#4300).
 - A plan guard whose existing test skips on this host (a Linux-only test on a Mac) goes back to the Planner
   before approval, instead of failing at the regression proof after the build (#4459).
+- **Approved checks can declare baseline and candidate exit expectations (#4559).** Replay runs baseline checks against the original code with the current regression test overlay when available, records the actual exit and pins the receipt. The candidate has its own expectation. An exit on one revision cannot satisfy a check on the other.
 - **Bare requirement IDs in `First task` and `next_task` expand to their requirement sentences (#4507).** When the Planner or a task-assigning review writes bare requirement IDs (`R1` ... `R28`) into `initial_task.requirements` or `next_task.requirements`, AutoCode now deterministically expands each known ID to its requirement text from the run's gathered requirements record in zero model calls, while refusing unknown bare IDs in both `autocode report-check` and task validation.
 - **A durable run whose worker was lost can now be reconciled (#4380).** After the worker stopped
   mid-stage, the status view offered `--reconcile-only`, but taken through `worker launch` the action was

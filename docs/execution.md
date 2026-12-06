@@ -500,6 +500,15 @@ before a PASS is accepted, the runner requires its own current execution of each
   are judged by name by the regression proof and preservation. A check a Tester
   reported itself, progressive verification and native checks are not compared
   either. AutoCode makes this decision itself; nobody is asked.
+- **Checks tied to a revision.** Write a step such as
+  `[baseline exit 1]` followed by a backtick-quoted command. Use
+  `[candidate exit 0]` in a separate step to require the same command to pass
+  on the change. Each step records its phase and expected exit in the approved
+  plan text. Baseline replay runs in a clean copy of the original code with the
+  current regression proof's changed test files, when available. Its receipt
+  records the observed exit under `baseline_checks`. A different exit,
+  collection failure or unverified execution fails that expectation. Saved
+  baseline-only steps that already declare an exit still work (#4559).
 - **Record.** The result is saved with the validation, bound to its source
   revision, under `<run>/check-replay/`, and shown in the status view as
   `evidence.check_replay`. Each invocation gets a fresh directory, including
