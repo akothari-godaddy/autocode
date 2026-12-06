@@ -1896,7 +1896,7 @@
 
 
 <h1 id="task-run-interface">Task-run interface<a class="headerlink" href="#task-run-interface" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/9c5ef4490c92cb33fd8cbb02dc405d7039b9522b/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/76c7acd337eca63757ce017cb41ad88657ad1a6d/README.md">← Back to README</a></p>
 <p>How a program drives one AutoCode task run: start it, read where it stands,
 answer what it asks, and let it continue. This is the only supported way for
 code outside the runner (the scenario harness, <code>autocode issue</code>, the
@@ -3324,7 +3324,7 @@ attempts' elapsed over the deliveries). An early stop therefore never counts as 
 <h2 id="canonical-completion-evidence">Canonical completion evidence<a class="headerlink" href="#canonical-completion-evidence" title="Permanent link">&para;</a></h2>
 <p>Every newly completed task publishes <code>evidence.json</code> and <code>evidence.md</code> beside
 its <code>state.json</code>. The version 1 JSON schema is
-<a href="https://github.com/charlieanna/autocode/blob/9c5ef4490c92cb33fd8cbb02dc405d7039b9522b/tools/autocode-schemas/evidence-report.schema.json"><code>tools/autocode-schemas/evidence-report.schema.json</code></a>.
+<a href="https://github.com/charlieanna/autocode/blob/76c7acd337eca63757ce017cb41ad88657ad1a6d/tools/autocode-schemas/evidence-report.schema.json"><code>tools/autocode-schemas/evidence-report.schema.json</code></a>.
 Markdown is rendered deterministically from that document. The report records
 the approved plan, checked source snapshot, criterion results, independent
 commands and their exit codes, artifact paths and hashes, roles/models and
@@ -4203,7 +4203,7 @@ blocking finding. Identical failures only support that exemption when the cited
 file and line range are verified unchanged in the actual applied scratch source;
 changed, unknown and out-of-range locations retain the blocker. Legacy findings
 and reviews without an explicit patch retain blocking behavior. This attribution
-applies to review findings, not the task's acceptance criteria. See <a href="https://github.com/charlieanna/autocode/blob/9c5ef4490c92cb33fd8cbb02dc405d7039b9522b/docs/bugs/2026-10-19-review-patch-attribution.md">patch attribution</a>.</p>
+applies to review findings, not the task's acceptance criteria. See <a href="https://github.com/charlieanna/autocode/blob/76c7acd337eca63757ce017cb41ad88657ad1a6d/docs/bugs/2026-10-19-review-patch-attribution.md">patch attribution</a>.</p>
 <p><code>proof_stability</code> is the proving tests' repeats: <code>repeats</code>, <code>unstable</code> (each
 test, which side, its kind and the run outcomes), <code>unrepeated</code>, <code>next_step</code> when
 a test disagreed, and <code>note</code>; <code>null</code> when the proof did not repeat tests.
@@ -4852,14 +4852,22 @@ passed over, placed after the stage that decided it:</p>
 </tr>
 </tbody>
 </table>
-<p>The skips recorded today are:</p>
+<p>The skips shown today are:</p>
 <ul>
 <li>the Planner's revision (<code>revise_plan</code>) and the final plan review (<code>finalize_plan</code>), when the Plan
   Reviewer approved the draft at a first-style review (<code>planning_depth.approved_early</code>);</li>
 <li>every stage after Requirements, when Requirements answered a discussion itself and the run finished
   on that answer;</li>
-<li>the Planner's draft (<code>draft_plan</code>) on a saved compact bug-fix run (<code>stage_policy</code>).</li>
+<li>the Planner's draft (<code>draft_plan</code>) on a saved compact bug-fix run (<code>stage_policy</code>);</li>
+<li>the Tester (<code>tester</code>) on a combined-review run (<code>--review-routing combined</code>): as the Builder hands its
+  work to <code>review_checkpoint</code>, which does the Tester's job in one call, the runner saves this skip in the
+  run's <code>stage_skips</code> record, covered by <code>review_checkpoint</code> and <code>runner:regression_proof</code>. The row is
+  left out once a real <code>tester</code> launch followed, as after the checkpoint asked for a targeted consultation.</li>
 </ul>
+<p>The first three are read back from other saved records. The last is the one the runner recorded as a
+skip itself: <code>stage_skips</code> is read first, so a run saved by an earlier version keeps its planning skips and
+gains the Tester's skip when its Builder hands off under the current version, and a stage named by both is
+shown once, from the record.</p>
 <p>A stage that launched is never shown as skipped. Whole stages are not reused, so no row says
 <code>reuse</code>: reused evidence inside a stage, such as a regression baseline or a report repair's
 execution, stays in that stage's own record. The terminal chat's Pipeline panel marks a job
@@ -4911,6 +4919,8 @@ of its own (<code>tools/autocode_stage_pipeline.py</code>). It is always present
 </tr>
 </tbody>
 </table>
+<p>On a combined-review run the Tester job reads <code>next</code> while the checkpoint is the next stage and <code>pending</code>
+while its slot is prepared, never <code>skipped</code>, and <code>ran</code> once the checkpoint launched.</p>
 <p><code>ran</code> says the job launched, never that its work was accepted. The record grants nothing; the VS
 Code chat shows it as the strip at the top of a chat.</p>
 <p>A finished or accounted attempt retained in the active slot is a job that <code>ran</code>,
