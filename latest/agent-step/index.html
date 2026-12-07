@@ -2062,7 +2062,7 @@
 
 
 <h1 id="autocode-inside-your-coding-agent">AutoCode inside your coding agent<a class="headerlink" href="#autocode-inside-your-coding-agent" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/f25dcff47cf93da0604ced61b3fc776e95b48d2c/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/3c3712b8c2b138f60ecc7b2e114d25cda0a39e4e/README.md">← Back to README</a></p>
 <p>Most people already work in Claude Code, Codex or Cursor. AutoCode can run as one
 step inside that agent instead of replacing it: the agent starts an AutoCode run
 in the repository, tells you where it stands at each stop, passes on your plan
@@ -2098,8 +2098,8 @@ integrations do this, with the same operations:</p>
 <td><code>autocode_respond</code></td>
 </tr>
 <tr>
-<td>Pause a working run, or resume one you paused</td>
-<td><code>pause [--now]</code>, <code>resume</code></td>
+<td>Pause a working run, or resume a paused run</td>
+<td><code>pause [--now]</code>, <code>resume [--max-seconds SECONDS \| --max-milestone-seconds SECONDS] [--expected-recovery-token TOKEN]</code></td>
 <td><code>autocode_respond</code> (<code>pause</code>, <code>stop_now</code>, <code>resume</code>)</td>
 </tr>
 <tr>
@@ -2141,8 +2141,9 @@ proves it, the tests it replaces, scope and limits), with none of the runner's r
 directory, request ids, hashes and the contract diff that <code>autocode --show-goal</code> also prints stay
 there and in <code>status --full</code> (#4363). The agent shows you these at each stop.</p>
 <p>The summary's <code>token</code> is the token the stop's step takes, whichever the stop (<code>needs.token</code>
-for an approval, <code>needs.resolver_token</code> for an answer, or <code>needs.job_retry_token</code> when a stopped
-workflow job carries <code>needs.route</code>), and <code>token_variable</code> names the
+for an approval, <code>needs.resolver_token</code> for an answer, <code>needs.job_retry_token</code> when a stopped
+workflow job carries <code>needs.route</code>, or <code>recovery.token</code> when a recovery-bound <code>resume</code> such as
+<code>PAUSED_TIME_LIMIT</code> or <code>PAUSED_MILESTONE_BUDGET</code> takes <code>AUTOCODE_EXPECTED_RECOVERY_TOKEN</code>), and <code>token_variable</code> names the
 environment variable a <code>-</code> reads it from; both are null while the run works or needs no token.
 <code>answer</code> also takes <code>QUESTION_ID=TEXT</code> and <code>--resolver-token</code> or <code>--job-retry-token</code>, the shapes the view's
 <code>next_command</code> writes; <code>approve</code> accepts either positional <code>TOKEN</code> or <code>--token TOKEN</code>
@@ -2177,9 +2178,12 @@ environment variable a <code>-</code> reads it from; both are null while the run
   while the run works, and only when you ask: it takes the pause the status view
   offers (<code>pause.next_command</code>, or its <code>stop_now</code>). The current step finishes and is saved (or, with <code>stop_now</code>, ends now), then
   the run stops at <code>PAUSED_INTERVENTION</code>.</li>
-<li><strong>Resume</strong> (<code>resume</code>) works only at a pause you asked for (<code>needs.kind</code> <code>resume</code>
-  with <code>confirmation_required</code> false), when you say so. A pause whose cause you
-  must settle first (a budget, a recovery) is refused with its command.</li>
+<li><strong>Resume</strong> (<code>resume</code>) works at a resumable <code>PAUSED_INTERVENTION</code> or <code>PAUSED_INVALID_OUTPUT</code>
+  pause whose <code>next_command</code> resumes the run, and at <code>PAUSED_TIME_LIMIT</code> or
+  <code>PAUSED_MILESTONE_BUDGET</code> when given <code>--max-seconds SECONDS</code> or <code>--max-milestone-seconds SECONDS</code>
+  (MCP <code>max_seconds</code> or <code>max_milestone_seconds</code>) with <code>--expected-recovery-token TOKEN</code> (or <code>--token TOKEN</code>;
+  <code>-</code> reads <code>AUTOCODE_EXPECTED_RECOVERY_TOKEN</code>, MCP <code>token</code> or <code>expected_recovery_token</code>). Any other
+  pause is refused with its command.</li>
 <li><strong>A follow-up</strong> (<code>follow_up</code>) works only once the run has finished: your next
   request is planned and approved like the first, on the same branch.</li>
 <li><strong>A pull request</strong> (<code>open_pr</code>) works only for a finished run whose view offers
@@ -2337,7 +2341,7 @@ claude plugin install autocode@autocode
 latest GitHub release). Both find it through the repository's <code>skills.sh.json</code> and its
 <code>examples/agent-step/skills/autocode</code> directory.</p>
 <p>The plugin adds the AutoCode skill
-(<a href="https://github.com/charlieanna/autocode/blob/f25dcff47cf93da0604ced61b3fc776e95b48d2c/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
+(<a href="https://github.com/charlieanna/autocode/blob/3c3712b8c2b138f60ecc7b2e114d25cda0a39e4e/examples/agent-step/skills/autocode/SKILL.md"><code>examples/agent-step/skills/autocode</code></a>).
 Ask for AutoCode in your own words in a Git repository, for example <em>"Use AutoCode to
 add a --json flag to the report command"</em>; Claude starts the run, shows you its
 questions and plan, and passes on only your answers and approval. The agent uses AutoCode
