@@ -34,6 +34,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 
 try:
     from . import autocode_agent_clients as agent_clients
@@ -45,6 +46,7 @@ try:
     from . import autocode_stage_choices as stage_choices
     from . import autocode_stages_cli as stages_cli
     from . import autocode_tool_containment as containment
+    from .providers import env_prep
 except ImportError:
     import autocode_agent_clients as agent_clients
     import autocode_captured_process as captured
@@ -55,6 +57,7 @@ except ImportError:
     import autocode_stage_choices as stage_choices
     import autocode_stages_cli as stages_cli
     import autocode_tool_containment as containment
+    from providers import env_prep
 
 # The Kilo release setup installs: the first one qualified for this host's sandbox (Linux's where none is).
 KILO = (containment.kilo_versions() or containment.KILO_VERSIONS[containment.BUBBLEWRAP])[0]
@@ -94,6 +97,8 @@ def parser():
 
 def rows(view=None):
     """Each backend's connection row, checked with its own login listing, plus its install command."""
+    if view is None and env_prep._reuse is not None:
+        shutil.rmtree(env_prep._reuse, ignore_errors=True)
     found = []
     for name, install in BACKENDS:
         row = dict((view or connections.connection_view)(name, check=True))
@@ -540,6 +545,11 @@ def _interactive() -> bool:
 
 def cli(argv=None) -> int:
     args = parser().parse_args(argv)
+    with tempfile.TemporaryDirectory() as reuse_dir, env_prep.reuse_checks(reuse_dir):
+        return _cli(args)
+
+
+def _cli(args) -> int:
     found = rows()
     if args.json or not _interactive():
         notes = sys.stderr if args.json else sys.stdout
