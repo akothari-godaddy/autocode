@@ -1896,7 +1896,7 @@
 
 
 <h1 id="task-run-interface">Task-run interface<a class="headerlink" href="#task-run-interface" title="Permanent link">&para;</a></h1>
-<p><a href="https://github.com/charlieanna/autocode/blob/3c3712b8c2b138f60ecc7b2e114d25cda0a39e4e/README.md">← Back to README</a></p>
+<p><a href="https://github.com/charlieanna/autocode/blob/130c1fc2c7e4f53039bc10e449f5b7c3fb4e5754/README.md">← Back to README</a></p>
 <p>How a program drives one AutoCode task run: start it, read where it stands,
 answer what it asks, and let it continue. This is the only supported way for
 code outside the runner (the scenario harness, <code>autocode issue</code>, the
@@ -3324,7 +3324,7 @@ attempts' elapsed over the deliveries). An early stop therefore never counts as 
 <h2 id="canonical-completion-evidence">Canonical completion evidence<a class="headerlink" href="#canonical-completion-evidence" title="Permanent link">&para;</a></h2>
 <p>Every newly completed task publishes <code>evidence.json</code> and <code>evidence.md</code> beside
 its <code>state.json</code>. The version 1 JSON schema is
-<a href="https://github.com/charlieanna/autocode/blob/3c3712b8c2b138f60ecc7b2e114d25cda0a39e4e/tools/autocode-schemas/evidence-report.schema.json"><code>tools/autocode-schemas/evidence-report.schema.json</code></a>.
+<a href="https://github.com/charlieanna/autocode/blob/130c1fc2c7e4f53039bc10e449f5b7c3fb4e5754/tools/autocode-schemas/evidence-report.schema.json"><code>tools/autocode-schemas/evidence-report.schema.json</code></a>.
 Markdown is rendered deterministically from that document. The report records
 the approved plan, checked source snapshot, criterion results, independent
 commands and their exit codes, artifact paths and hashes, roles/models and
@@ -4203,7 +4203,7 @@ blocking finding. Identical failures only support that exemption when the cited
 file and line range are verified unchanged in the actual applied scratch source;
 changed, unknown and out-of-range locations retain the blocker. Legacy findings
 and reviews without an explicit patch retain blocking behavior. This attribution
-applies to review findings, not the task's acceptance criteria. See <a href="https://github.com/charlieanna/autocode/blob/3c3712b8c2b138f60ecc7b2e114d25cda0a39e4e/docs/bugs/2026-10-19-review-patch-attribution.md">patch attribution</a>.</p>
+applies to review findings, not the task's acceptance criteria. See <a href="https://github.com/charlieanna/autocode/blob/130c1fc2c7e4f53039bc10e449f5b7c3fb4e5754/docs/bugs/2026-10-19-review-patch-attribution.md">patch attribution</a>.</p>
 <p><code>proof_stability</code> is the proving tests' repeats: <code>repeats</code>, <code>unstable</code> (each
 test, which side, its kind and the run outcomes), <code>unrepeated</code>, <code>next_step</code> when
 a test disagreed, and <code>note</code>; <code>null</code> when the proof did not repeat tests.
@@ -4854,20 +4854,24 @@ passed over, placed after the stage that decided it:</p>
 </table>
 <p>The skips shown today are:</p>
 <ul>
-<li>the Planner's revision (<code>revise_plan</code>) and the final plan review (<code>finalize_plan</code>), when the Plan
-  Reviewer approved the draft at a first-style review (<code>planning_depth.approved_early</code>);</li>
-<li>every stage after Requirements, when Requirements answered a discussion itself and the run finished
-  on that answer;</li>
+<li>the Plan Reviewer (<code>review_plan</code>), the Planner's revision (<code>revise_plan</code>) and the final plan review
+  (<code>finalize_plan</code>) on a qualifying fast-lane or auto-lane first draft, or <code>revise_plan</code> and <code>finalize_plan</code>
+  when the Plan Reviewer approved the draft at a first-style review (<code>planning_depth.approved_early</code>);</li>
+<li>every remaining spine stage (<code>draft_plan</code> through <code>review_completion</code>) when Requirements answered a
+  discussion itself and the run finished on that answer, credited to <code>requirements_gather</code>;</li>
+<li><code>plan_task</code> through <code>review_completion</code> when a <code>--plan-only</code> run ended at the accepted plan, credited to
+  <code>person:approve_goal</code>, or <code>plan_task</code> (plus <code>builder</code> on a validation-first task, and <code>builder</code> and <code>tester</code>
+  when the initial milestone was carried forward) when joint-plan approval assigned execution directly;</li>
 <li>the Planner's draft (<code>draft_plan</code>) on a saved compact bug-fix run (<code>stage_policy</code>);</li>
 <li>the Tester (<code>tester</code>) on a combined-review run (<code>--review-routing combined</code>): as the Builder hands its
   work to <code>review_checkpoint</code>, which does the Tester's job in one call, the runner saves this skip in the
   run's <code>stage_skips</code> record, covered by <code>review_checkpoint</code> and <code>runner:regression_proof</code>. The row is
   left out once a real <code>tester</code> launch followed, as after the checkpoint asked for a targeted consultation.</li>
 </ul>
-<p>The first three are read back from other saved records. The last is the one the runner recorded as a
-skip itself: <code>stage_skips</code> is read first, so a run saved by an earlier version keeps its planning skips and
-gains the Tester's skip when its Builder hands off under the current version, and a stage named by both is
-shown once, from the record.</p>
+<p>Current runs record each passed-over spine stage in <code>stage_skips</code> (<code>tools/autocode_stage_gate.py</code>) at the
+boundary transition that advances past it; <code>stage_decisions</code> reads <code>stage_skips</code> first and merges per stage
+with the fallback reconstruction for runs saved by earlier versions, showing each stage at most once and
+never showing a stage that launched as skipped.</p>
 <p>A stage that launched is never shown as skipped. Whole stages are not reused, so no row says
 <code>reuse</code>: reused evidence inside a stage, such as a regression baseline or a report repair's
 execution, stays in that stage's own record. The terminal chat's Pipeline panel marks a job
